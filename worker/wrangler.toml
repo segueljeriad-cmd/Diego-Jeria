@@ -1,0 +1,24 @@
+name = "diego-agenda-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+# Base de datos D1.
+[[d1_databases]]
+binding = "DB"
+database_name = "diego-agenda"
+database_id = "856a3ed4-9bb0-4407-8a03-4a1783ada7fc"
+
+# Tarea diaria: 14:00 UTC = 11:00 en Santiago (UTC-3 en verano).
+[triggers]
+crons = ["0 14 * * *"]
+
+[vars]
+# Orígenes permitidos: la página publicada y los servidores locales de pruebas.
+ALLOWED_ORIGIN = "https://segueljeriad-cmd.github.io,http://localhost:8000,http://127.0.0.1:8000,http://localhost:5500,http://127.0.0.1:5500"
+# Remitente de los correos. Debe ser un dominio verificado en Resend.
+EMAIL_FROM = "Diego Masajes <onboarding@resend.dev>"
+# Dirección pública de la API, usada en los enlaces "Anular" de los correos.
+PUBLIC_API_URL = "https://diego-agenda-api.diego-masajes.workers.dev"
+
+# La clave de Resend NO va aquí. Se guarda con:
+#   npx wrangler secret put RESEND_API_KEY

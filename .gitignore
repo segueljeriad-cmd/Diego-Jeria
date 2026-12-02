@@ -1,0 +1,12 @@
+# Respaldos y datos locales: nunca se publican
+backup*
+worker/.wrangler/
+worker/.dev.vars
+.env
+
+# Herramientas locales
+.opendcode/
+.agents/
+
+# Sistema
+.DS_Store

@@ -6,6 +6,7 @@
   <meta name="description" content="Masoterapia y terapias complementarias para el bienestar integral de cuerpo, mente y emociones.">
   <title>Diego · Masajes y Terapias Complementarias</title>
   <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/reserva.css">
 </head>
 <body>
 
@@ -22,7 +23,7 @@
         <a href="#inicio" class="nav-link">Inicio</a>
         <a href="#sobre-mi" class="nav-link">Sobre mí</a>
         <a href="#servicios" class="nav-link">Servicios</a>
-        <a href="#servicios" class="nav-cta">Reserva tu sesión</a>
+        <button type="button" class="nav-cta" data-abrir-reserva>Reserva tu sesión</button>
       </nav>
     </div>
     <div class="nav-backdrop" id="navBackdrop" aria-hidden="true"></div>
@@ -47,8 +48,8 @@
           y darle el tiempo y la atención que merece.
         </p>
         <div class="hero-actions reveal">
-          <a href="#servicios" class="btn btn-primary">Ver servicios</a>
-          <a href="#sobre-mi" class="btn btn-ghost">Conóceme</a>
+          <button type="button" class="btn btn-primary" data-abrir-reserva>Reserva tu sesión</button>
+          <a href="#servicios" class="btn btn-ghost">Ver servicios</a>
         </div>
       </div>
 
@@ -73,24 +74,18 @@
 
         <div class="about-text">
           <p class="eyebrow reveal">Sobre mí</p>
-          <h2 class="section-title reveal">Un trabajo hecho con dedicación y calidad</h2>
+          <h2 class="section-title reveal">Cuidado integral para tu cuerpo y tu mente</h2>
 
           <p class="reveal">
-            Soy una persona responsable, puntual y comprometida. Me gusta que cada sesión
-            sea una experiencia única para quien la recibe.
+            Soy masoterapeuta con 21 años de experiencia y terapeuta complementario con 14 años de
+            práctica. Con el tiempo he aprendido que el bienestar se construye cuando cuidamos a la
+            persona de forma integral: aliviando las tensiones del cuerpo y dando espacio a las
+            emociones que, muchas veces, cargamos sin darnos cuenta.
           </p>
           <p class="reveal">
-            Como masoterapeuta y terapeuta complementario busco el bienestar integral de las
-            personas: un equilibrio entre cuerpo, mente y emociones, que muchas veces no sabemos gestionar.
-          </p>
-          <p class="reveal">
-            A lo largo de mi trayectoria he desarrollado habilidades y conocimientos que me permiten
-            enfrentar nuevos desafíos, aportar soluciones y entregar un trabajo de calidad.
-          </p>
-          <p class="reveal">
-            Mi experiencia en terapias complementarias, como el reiki, me ha enseñado a tomarme el
-            tiempo necesario con cada persona. Me interesa comprender cómo puedo ayudar y en qué puedo
-            aportar en la vida de cada uno de mis usuarios.
+            Me describo como alguien responsable, puntual y muy dedicado. Me tomo el tiempo necesario
+            con cada persona para escuchar sus necesidades, adaptar cada técnica y procurar que cada
+            sesión sea un espacio de pausa, calma y renovación.
           </p>
 
           <blockquote class="quote reveal">
@@ -171,7 +166,10 @@
       <div class="container cta-inner reveal">
         <h2>Tu bienestar empieza escuchando tu cuerpo</h2>
         <p>Tómate un momento para ti. Te espero para acompañarte en tu proceso.</p>
-        <a href="#servicios" class="btn btn-light">Ver servicios</a>
+        <div class="cta-acciones">
+          <button type="button" class="btn btn-light" data-abrir-reserva>Reserva tu sesión</button>
+          <a href="#servicios" class="btn btn-ghost-claro">Ver servicios</a>
+        </div>
       </div>
     </section>
   </main>
@@ -223,6 +221,81 @@
     </svg>
   </a>
 
+  <!-- VENTANA DE RESERVA -->
+  <div class="modal" id="modalReserva" role="dialog" aria-modal="true" aria-labelledby="modalTitulo" hidden>
+    <div class="modal-backdrop" data-cerrar-reserva></div>
+    <div class="modal-card">
+      <button type="button" class="modal-close" data-cerrar-reserva aria-label="Cerrar">×</button>
+      <h2 id="modalTitulo">Reserva tu sesión</h2>
+      <p class="modal-intro">Atendemos de lunes a viernes, de 08:00 a 20:00 hrs.</p>
+
+      <form id="formReserva" class="reserva-form" novalidate>
+        <label class="campo">
+          Fecha
+          <input type="date" id="fecha" name="fecha" required>
+        </label>
+
+        <div class="campo">
+          <span class="campo-titulo">Horario</span>
+          <div class="horas" id="horas" aria-live="polite">
+            <p class="ayuda">Elige una fecha para ver los horarios.</p>
+          </div>
+        </div>
+
+        <label class="campo">
+          Nombre
+          <input type="text" name="nombre" required minlength="2" maxlength="100" autocomplete="name">
+        </label>
+
+        <div class="campo">
+          <span class="campo-titulo">Teléfono</span>
+          <div class="telefono-grupo">
+            <span class="telefono-prefijo" aria-hidden="true">+569</span>
+            <input type="tel" name="telefono" required inputmode="numeric" pattern="[3-9][0-9]{3} [0-9]{4}" maxlength="9" placeholder="9123 4567" autocomplete="tel-national" aria-label="Ocho dígitos del celular, sin el 9">
+          </div>
+        </div>
+
+        <label class="campo">
+          Correo electrónico
+          <input type="email" name="email" required maxlength="254" placeholder="tu@correo.com" autocomplete="email">
+          <span class="ayuda">Te enviaremos un recordatorio el día anterior a tu sesión.</span>
+        </label>
+
+        <label class="campo">
+          Servicio
+          <select name="servicio" required>
+            <option value="" disabled selected>Selecciona un servicio</option>
+            <optgroup label="Masajes">
+              <option>Descontracturante</option>
+              <option>Relajación</option>
+              <option>Piedras calientes</option>
+              <option>Masaje reductivo</option>
+              <option>Masaje de drenaje linfático</option>
+            </optgroup>
+            <optgroup label="Terapias complementarias">
+              <option>Reiki</option>
+              <option>Tamenana</option>
+              <option>Alineación de chakras</option>
+              <option>Desbloqueo de chakras</option>
+            </optgroup>
+          </select>
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-reservar" id="btnReservar" disabled>Confirmar reserva</button>
+        <p class="mensaje" id="mensajeReserva" role="status"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- AVISO REUTILIZABLE (confirmaciones de la reserva) -->
+  <dialog id="modalAviso" class="modal-aviso" aria-labelledby="tituloAviso" aria-describedby="textoAviso">
+    <button type="button" class="modal-aviso-x" data-cerrar-aviso aria-label="Cerrar">×</button>
+    <h2 id="tituloAviso"></h2>
+    <p id="textoAviso"></p>
+    <button type="button" class="btn btn-primary modal-aviso-cerrar" data-cerrar-aviso>Cerrar</button>
+  </dialog>
+
   <script src="js/script.js"></script>
+  <script src="js/reserva.js"></script>
 </body>
 </html>
