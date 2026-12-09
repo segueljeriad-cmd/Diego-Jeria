@@ -1,6 +1,5 @@
 // Sincroniza las reservas con el calendario de Google a través de un script de Apps Script
 // (ver worker/apps-script/calendario.gs). Si no está configurado, no hace nada.
-import { HORARIO } from "./validar.js";
 
 async function llamarScript(env, cuerpo) {
   if (!env.APPS_SCRIPT_URL || !env.APPS_SCRIPT_TOKEN) return null;
@@ -23,7 +22,7 @@ export async function crearEventoCalendario(env, reserva) {
     accion: "crear",
     fecha: reserva.fecha,
     hora: reserva.hora,
-    duracionMinutos: HORARIO.duracionMinutos,
+    duracionMinutos: reserva.duracion,
     nombre: reserva.nombre,
     servicio: reserva.servicio,
     telefono: reserva.telefono,

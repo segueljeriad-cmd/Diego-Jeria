@@ -108,56 +108,7 @@
           <button class="filter-btn" data-filter="terapias" role="tab" aria-selected="false">Terapias complementarias</button>
         </div>
 
-        <div class="services-grid" id="servicesGrid">
-          <!-- Terapias complementarias -->
-          <article class="service-card reveal" data-category="terapias">
-            <span class="service-icon" aria-hidden="true">✦</span>
-            <span class="service-tag">Terapia complementaria</span>
-            <h3>Reiki</h3>
-          </article>
-          <article class="service-card reveal" data-category="terapias">
-            <span class="service-icon" aria-hidden="true">✦</span>
-            <span class="service-tag">Terapia complementaria</span>
-            <h3>Tamenana</h3>
-          </article>
-          <article class="service-card reveal" data-category="terapias">
-            <span class="service-icon" aria-hidden="true">✦</span>
-            <span class="service-tag">Terapia complementaria</span>
-            <h3>Alineación de chakras</h3>
-          </article>
-          <article class="service-card reveal" data-category="terapias">
-            <span class="service-icon" aria-hidden="true">✦</span>
-            <span class="service-tag">Terapia complementaria</span>
-            <h3>Desbloqueo de chakras</h3>
-          </article>
-
-          <!-- Masajes -->
-          <article class="service-card reveal" data-category="masajes">
-            <span class="service-icon" aria-hidden="true">❍</span>
-            <span class="service-tag">Masaje</span>
-            <h3>Descontracturante</h3>
-          </article>
-          <article class="service-card reveal" data-category="masajes">
-            <span class="service-icon" aria-hidden="true">❍</span>
-            <span class="service-tag">Masaje</span>
-            <h3>Relajación</h3>
-          </article>
-          <article class="service-card reveal" data-category="masajes">
-            <span class="service-icon" aria-hidden="true">❍</span>
-            <span class="service-tag">Masaje</span>
-            <h3>Piedras calientes</h3>
-          </article>
-          <article class="service-card reveal" data-category="masajes">
-            <span class="service-icon" aria-hidden="true">❍</span>
-            <span class="service-tag">Masaje</span>
-            <h3>Masaje reductivo</h3>
-          </article>
-          <article class="service-card reveal" data-category="masajes">
-            <span class="service-icon" aria-hidden="true">❍</span>
-            <span class="service-tag">Masaje</span>
-            <h3>Masaje de drenaje linfático</h3>
-          </article>
-        </div>
+        <div class="services-grid" id="servicesGrid" aria-live="polite"></div>
       </div>
     </section>
 
@@ -182,6 +133,9 @@
         <p>Masoterapia y terapias complementarias para el bienestar integral.</p>
         <p class="footer-phone">
           Teléfono: <a href="tel:+56979170914">+56 9 7917 0914</a>
+        </p>
+        <p class="footer-phone">
+          Horario: martes a viernes
         </p>
         <div class="footer-social">
           <a href="https://www.instagram.com/jeriadiego/" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="Instagram de Diego">
@@ -227,7 +181,7 @@
     <div class="modal-card">
       <button type="button" class="modal-close" data-cerrar-reserva aria-label="Cerrar">×</button>
       <h2 id="modalTitulo">Reserva tu sesión</h2>
-      <p class="modal-intro">Atendemos de lunes a viernes, de 08:00 a 20:00 hrs.</p>
+      <p class="modal-intro">Atendemos de martes, miércoles y jueves de 19:00 a 21:00 hrs, y viernes de 17:00 a 21:00 hrs.</p>
 
       <form id="formReserva" class="reserva-form" novalidate>
         <label class="campo">
@@ -264,21 +218,9 @@
         <label class="campo">
           Servicio
           <select name="servicio" required>
-            <option value="" disabled selected>Selecciona un servicio</option>
-            <optgroup label="Masajes">
-              <option>Descontracturante</option>
-              <option>Relajación</option>
-              <option>Piedras calientes</option>
-              <option>Masaje reductivo</option>
-              <option>Masaje de drenaje linfático</option>
-            </optgroup>
-            <optgroup label="Terapias complementarias">
-              <option>Reiki</option>
-              <option>Tamenana</option>
-              <option>Alineación de chakras</option>
-              <option>Desbloqueo de chakras</option>
-            </optgroup>
+            <option value="" disabled selected>Cargando servicios…</option>
           </select>
+          <span class="ayuda" id="duracionReserva" hidden></span>
         </label>
 
         <button type="submit" class="btn btn-primary btn-reservar" id="btnReservar" disabled>Confirmar reserva</button>
@@ -295,7 +237,22 @@
     <button type="button" class="btn btn-primary modal-aviso-cerrar" data-cerrar-aviso>Cerrar</button>
   </dialog>
 
+  <!-- VENTANA DE SERVICIO (se abre al presionar una tarjeta de servicio) -->
+  <div class="modal" id="modalServicio" role="dialog" aria-modal="true" aria-labelledby="tituloServicio" hidden>
+    <div class="modal-backdrop" data-cerrar-servicio></div>
+    <div class="modal-card servicio-card-modal">
+      <button type="button" class="modal-close" data-cerrar-servicio aria-label="Cerrar">×</button>
+      <h2 id="tituloServicio"></h2>
+      <p class="servicio-descripcion" id="descripcionServicio"></p>
+      <p class="servicio-precio"><span>Duración</span> <strong id="duracionServicio"></strong></p>
+      <p class="servicio-precio"><span>Precio</span> <strong id="precioServicio"></strong></p>
+      <button type="button" class="btn btn-primary servicio-agendar" id="btnAgendarServicio">Agendar hora</button>
+      <p class="servicio-horario">Atendemos de martes, miércoles y jueves de 19:00 a 21:00 hrs, y viernes de 17:00 a 21:00 hrs.</p>
+    </div>
+  </div>
+
   <script src="js/script.js"></script>
   <script src="js/reserva.js"></script>
+  <script src="js/servicios.js"></script>
 </body>
 </html>

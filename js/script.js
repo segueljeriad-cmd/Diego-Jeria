@@ -113,7 +113,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
   /* ---------- Filtro de servicios ---------- */
   const filterButtons = document.querySelectorAll(".filter-btn");
-  const serviceCards = document.querySelectorAll(".service-card");
 
   filterButtons.forEach((button) => {
     button.addEventListener("click", () => {
@@ -125,7 +124,8 @@ document.addEventListener("DOMContentLoaded", () => {
         btn.setAttribute("aria-selected", String(isActive));
       });
 
-      serviceCards.forEach((card) => {
+      // Se buscan al hacer clic: las tarjetas se cargan desde la API después de la carga de la página.
+      document.querySelectorAll(".service-card").forEach((card) => {
         const show = filter === "todos" || card.dataset.category === filter;
         card.classList.toggle("hide", !show);
       });

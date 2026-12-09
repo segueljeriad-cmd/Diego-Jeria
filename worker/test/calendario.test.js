@@ -7,6 +7,7 @@ const reserva = {
   hora: "10:00",
   nombre: "Ana Pérez",
   servicio: "Reiki",
+  duracion: 60,
   telefono: "+569 3123 4567",
   email: "ana@example.com",
 };
@@ -42,6 +43,11 @@ test("crear envía la reserva con el token y devuelve el id del evento", async (
     assert.equal(llamadas[0].cuerpo.token, "secreto");
     assert.equal(llamadas[0].cuerpo.accion, "crear");
     assert.equal(llamadas[0].cuerpo.duracionMinutos, 60);
+    const masaje = { ...reserva, servicio: "Relajación", duracion: 45 };
+    await conFetchFalso(new Response(JSON.stringify({ id: "evt-2" })), async (llamadas2) => {
+      await crearEventoCalendario(env, masaje);
+      assert.equal(llamadas2[0].cuerpo.duracionMinutos, 45);
+    });
     assert.equal(llamadas[0].cuerpo.fecha, "2026-12-07");
   });
 });

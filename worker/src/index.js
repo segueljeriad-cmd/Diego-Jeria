@@ -1,4 +1,5 @@
-import { validarReserva, esFechaValida } from "./validar.js";
+import { validarReserva, esFechaValida, horasDelDia } from "./validar.js";
+import { listarServicios, duracionDeServicio, formatearPrecio } from "./servicios.js";
 import { origenPermitido } from "./cors.js";
 import { enviarRecordatorios, enviarCorreo } from "./recordatorios.js";
 import { textoConfirmacion, htmlConfirmacion } from "./correos.js";
@@ -51,15 +52,20 @@ async function crearReserva(request, env) {
     return respuesta({ error: "Cuerpo JSON inválido" }, 400, env);
   }
 
-  const { ok, errores } = validarReserva(datos);
-  if (!ok) return respuesta({ error: "Datos inválidos", detalles: errores }, 400, env);
+  // La duración y la validez del servicio vienen de la tabla de servicios.
+  const nombreServicio = typeof datos?.servicio === "string" ? datos.servicio.trim() : "";
+  const duracion = await duracionDeServicio(env, nombreServicio);
+  const { errores } = validarReserva(datos);
+  if (duracion === null && !errores.includes("Servicio inválido")) errores.push("Servicio inválido");
+  if (errores.length) return respuesta({ error: "Datos inválidos", detalles: errores }, 400, env);
 
   const token = crypto.randomUUID();
   const reserva = {
     fecha: datos.fecha,
     hora: datos.hora,
     nombre: datos.nombre.trim(),
-    servicio: datos.servicio.trim(),
+    servicio: nombreServicio,
+    duracion,
   };
 
   try {
@@ -161,7 +167,21 @@ export default {
       }
       // Solo se devuelven las horas ocupadas: nunca nombres ni teléfonos.
       const ocupadas = await obtenerOcupadas(fecha, env);
-      return respuesta({ fecha, ocupadas }, 200, env);
+      return respuesta({ fecha, ocupadas, horas: horasDelDia(fecha) }, 200, env);
+    }
+
+    // Lista pública de servicios para el sitio (sin datos personales).
+    if (url.pathname === "/servicios" && request.method === "GET") {
+      const servicios = (await listarServicios(env)).map((s) => ({
+        id: s.id,
+        nombre: s.nombre,
+        categoria: s.categoria,
+        descripcion: s.descripcion,
+        precio: s.precio,
+        precioTexto: formatearPrecio(s.precio),
+        duracion: s.duracion_minutos,
+      }));
+      return respuesta({ servicios }, 200, env);
     }
 
     if (url.pathname === "/reservas" && request.method === "POST") {

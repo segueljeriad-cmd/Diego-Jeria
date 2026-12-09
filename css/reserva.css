@@ -272,3 +272,44 @@
   cursor: pointer;
   font: inherit;
 }
+
+/* Tarjetas de servicio que abren la ventana de detalle */
+.service-card[data-servicio] { cursor: pointer; }
+.servicios-aviso {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--color-muted);
+  padding: 30px 0;
+}
+.service-duracion {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}
+.service-card[data-servicio]:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+
+/* Ventana de servicio */
+.servicio-card-modal { text-align: left; }
+.servicio-descripcion {
+  color: var(--color-muted);
+  line-height: 1.6;
+  margin: 14px 0 18px;
+}
+.servicio-precio {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 0;
+  border-top: 1px solid #efe9f5;
+  border-bottom: 1px solid #efe9f5;
+  margin: 0 0 22px;
+}
+.servicio-precio span { color: var(--color-muted); }
+.servicio-precio strong { font-size: 1.15rem; color: var(--color-dark); }
+.servicio-agendar { width: 100%; border: none; cursor: pointer; font: inherit; }
+.servicio-horario {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--color-muted);
+}

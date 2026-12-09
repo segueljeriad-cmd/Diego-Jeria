@@ -1,0 +1,99 @@
+// Servicios de la agenda: los guarda la base de datos y los usan el sitio (lista pública)
+// y el panel de administración (agregar, modificar y eliminar).
+
+export const CATEGORIAS = ["masajes", "terapias"];
+export const DURACION_MIN = 15;
+export const DURACION_MAX = 240;
+const LIMITE_NOMBRE = 80;
+const LIMITE_DESCRIPCION = 1000;
+
+// Valida y normaliza los datos de un servicio. Devuelve { ok, errores, datos }.
+export function validarServicio(entrada) {
+  const errores = [];
+  const nombre = String(entrada?.nombre ?? "").trim();
+  const categoria = String(entrada?.categoria ?? "");
+  const descripcion = String(entrada?.descripcion ?? "").trim();
+  const precioTexto = String(entrada?.precio ?? "").trim();
+  const duracionTexto = String(entrada?.duracion ?? "").trim();
+  const ordenTexto = String(entrada?.orden ?? "").trim();
+
+  if (nombre.length < 2 || nombre.length > LIMITE_NOMBRE) errores.push("El nombre debe tener entre 2 y 80 caracteres.");
+  if (!CATEGORIAS.includes(categoria)) errores.push("Elige una categoría válida.");
+  if (descripcion.length > LIMITE_DESCRIPCION) errores.push("La descripción no puede superar 1000 caracteres.");
+
+  let precio = null;
+  if (precioTexto !== "") {
+    if (!/^\d+$/.test(precioTexto) || Number(precioTexto) > 99999999) errores.push("El precio debe ser un número entero en pesos.");
+    else precio = Number(precioTexto);
+  }
+
+  const duracion = Number(duracionTexto);
+  if (!Number.isInteger(duracion) || duracion < DURACION_MIN || duracion > DURACION_MAX) {
+    errores.push(`La duración debe ser entre ${DURACION_MIN} y ${DURACION_MAX} minutos.`);
+  }
+
+  let orden = 0;
+  if (ordenTexto !== "") {
+    if (!/^\d{1,3}$/.test(ordenTexto)) errores.push("El orden debe ser un número entre 0 y 999.");
+    else orden = Number(ordenTexto);
+  }
+
+  return {
+    ok: errores.length === 0,
+    errores,
+    datos: { nombre, categoria, descripcion, precio, duracion, orden },
+  };
+}
+
+export async function listarServicios(env) {
+  const { results } = await env.DB
+    .prepare("SELECT id, nombre, categoria, descripcion, precio, duracion_minutos, orden FROM servicios ORDER BY categoria, orden, nombre")
+    .all();
+  return results;
+}
+
+export async function obtenerServicio(env, id) {
+  return await env.DB
+    .prepare("SELECT id, nombre, categoria, descripcion, precio, duracion_minutos, orden FROM servicios WHERE id = ?")
+    .bind(id)
+    .first();
+}
+
+// Devuelve la duración del servicio por su nombre, o null si no existe.
+export async function duracionDeServicio(env, nombre) {
+  const fila = await env.DB
+    .prepare("SELECT duracion_minutos FROM servicios WHERE nombre = ?")
+    .bind(nombre)
+    .first();
+  return fila ? fila.duracion_minutos : null;
+}
+
+// Crea o actualiza un servicio. Lanza "NOMBRE_REPETIDO" si el nombre ya existe.
+export async function guardarServicio(env, id, datos) {
+  try {
+    if (id) {
+      await env.DB
+        .prepare("UPDATE servicios SET nombre = ?, categoria = ?, descripcion = ?, precio = ?, duracion_minutos = ?, orden = ? WHERE id = ?")
+        .bind(datos.nombre, datos.categoria, datos.descripcion, datos.precio, datos.duracion, datos.orden, id)
+        .run();
+    } else {
+      await env.DB
+        .prepare("INSERT INTO servicios (nombre, categoria, descripcion, precio, duracion_minutos, orden) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(datos.nombre, datos.categoria, datos.descripcion, datos.precio, datos.duracion, datos.orden)
+        .run();
+    }
+  } catch (err) {
+    if (String(err?.message ?? err).includes("UNIQUE")) throw new Error("NOMBRE_REPETIDO");
+    throw err;
+  }
+}
+
+export async function eliminarServicio(env, id) {
+  await env.DB.prepare("DELETE FROM servicios WHERE id = ?").bind(id).run();
+}
+
+// Formato de precio para mostrar: 25000 -> "$25.000"; null -> "Por definir".
+export function formatearPrecio(precio) {
+  if (precio === null || precio === undefined) return "Por definir";
+  return `$${Number(precio).toLocaleString("es-CL")}`;
+}
