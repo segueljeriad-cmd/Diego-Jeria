@@ -3,6 +3,7 @@ import { origenPermitido } from "./cors.js";
 import { enviarRecordatorios, enviarCorreo } from "./recordatorios.js";
 import { textoConfirmacion, htmlConfirmacion } from "./correos.js";
 import { rutaAdmin } from "./admin.js";
+import { crearEventoCalendario, borrarEventoCalendario } from "./calendario.js";
 import {
   enlaceAnular,
   respuestaHtml,
@@ -37,7 +38,7 @@ async function obtenerOcupadas(fecha, env) {
 async function buscarActivaPorToken(env, token) {
   if (typeof token !== "string" || token.length < 10) return null;
   return await env.DB
-    .prepare("SELECT id, fecha, hora, nombre, servicio FROM reservas WHERE token = ? AND estado = 'activa'")
+    .prepare("SELECT id, fecha, hora, nombre, servicio, gcal_id FROM reservas WHERE token = ? AND estado = 'activa'")
     .bind(token)
     .first();
 }
@@ -98,6 +99,20 @@ async function crearReserva(request, env) {
     console.error("No se pudo enviar la confirmación", err);
   }
 
+  // Evento en el calendario de Diego. Si falla, la reserva igual queda guardada.
+  try {
+    const gcalId = await crearEventoCalendario(env, {
+      ...reserva,
+      telefono: datos.telefono.trim(),
+      email: datos.email.trim().toLowerCase(),
+    });
+    if (gcalId) {
+      await env.DB.prepare("UPDATE reservas SET gcal_id = ? WHERE token = ?").bind(gcalId, token).run();
+    }
+  } catch (err) {
+    console.error("No se pudo crear el evento en el calendario", err);
+  }
+
   return respuesta({ ok: true, fecha: reserva.fecha, hora: reserva.hora }, 201, env);
 }
 
@@ -121,6 +136,7 @@ async function anularPost(request, env) {
     )
     .bind(reserva.id)
     .run();
+  await borrarEventoCalendario(env, reserva.gcal_id);
 
   return respuestaHtml(paginaAnulada(reserva));
 }
