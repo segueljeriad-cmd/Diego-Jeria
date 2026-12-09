@@ -1,17 +1,17 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validarReserva, esFechaValida, horasPosibles, esDiaAtendido, esFechaFutura, esEmailValido } from "../src/validar.js";
+import { validarReserva, esFechaValida, horasDelDia, esDiaAtendido, esFechaFutura, esEmailValido } from "../src/validar.js";
 
-// 2026-12-07 es lunes. 2026-12-06 es domingo.
+// 2026-12-08 es martes. 2026-12-07 lunes, 2026-12-11 viernes, 2026-12-05 sábado, 2026-12-06 domingo.
 const AHORA = new Date("2026-12-01T12:00:00");
 
 const reservaBase = {
-  fecha: "2026-12-07",
-  hora: "10:00",
+  fecha: "2026-12-08",
+  hora: "19:15",
   nombre: "Ana Pérez",
   telefono: "+569 3123 4567",
   email: "ana@example.com",
-  servicio: "Masaje descontracturante",
+  servicio: "Relajación",
 };
 
 test("acepta una reserva válida", () => {
@@ -22,37 +22,50 @@ test("rechaza fechas inexistentes", () => {
   assert.equal(esFechaValida("2026-02-30"), false);
   assert.equal(esFechaValida("2026-13-01"), false);
   assert.equal(esFechaValida("07-12-2026"), false);
-  assert.equal(esFechaValida("2026-12-07"), true);
+  assert.equal(esFechaValida("2026-12-08"), true);
 });
 
-test("rechaza sábados y domingos", () => {
+test("no atiende lunes, sábados ni domingos", () => {
+  assert.equal(esDiaAtendido("2026-12-07"), false); // lunes
   assert.equal(esDiaAtendido("2026-12-05"), false); // sábado
   assert.equal(esDiaAtendido("2026-12-06"), false); // domingo
-  const r = validarReserva({ ...reservaBase, fecha: "2026-12-06" }, AHORA);
+  const r = validarReserva({ ...reservaBase, fecha: "2026-12-07" }, AHORA);
   assert.equal(r.ok, false);
   assert.ok(r.errores.includes("Día no atendido"));
 });
 
-test("atiende de lunes a viernes", () => {
-  assert.equal(esDiaAtendido("2026-12-07"), true); // lunes
+test("atiende de martes a viernes", () => {
+  assert.equal(esDiaAtendido("2026-12-08"), true); // martes
   assert.equal(esDiaAtendido("2026-12-11"), true); // viernes
 });
 
-test("rechaza horas fuera de la grilla de atención", () => {
-  assert.deepEqual(horasPosibles(), [
-    "08:00", "09:00", "10:00", "11:00", "12:00", "13:00",
-    "14:00", "15:00", "16:00", "17:00", "18:00", "19:00",
-  ]);
-  const temprano = validarReserva({ ...reservaBase, hora: "07:00" }, AHORA);
-  assert.ok(temprano.errores.includes("Hora fuera del horario de atención"));
-  const tarde = validarReserva({ ...reservaBase, hora: "20:00" }, AHORA);
-  assert.equal(tarde.ok, false);
-  const r2 = validarReserva({ ...reservaBase, hora: "10:30" }, AHORA);
-  assert.equal(r2.ok, false);
+test("martes a jueves ofrece 19:15 y 20:15", () => {
+  assert.deepEqual(horasDelDia("2026-12-08"), ["19:15", "20:15"]);
+  assert.deepEqual(horasDelDia("2026-12-09"), ["19:15", "20:15"]);
+  assert.deepEqual(horasDelDia("2026-12-10"), ["19:15", "20:15"]);
+});
+
+test("viernes ofrece 17:15, 18:15, 19:15 y 20:15", () => {
+  assert.deepEqual(horasDelDia("2026-12-11"), ["17:15", "18:15", "19:15", "20:15"]);
+});
+
+test("días no atendidos no tienen horas", () => {
+  assert.deepEqual(horasDelDia("2026-12-07"), []);
+  assert.deepEqual(horasDelDia("2026-12-06"), []);
+});
+
+test("rechaza horas que no se ofrecen ese día", () => {
+  const martes10 = validarReserva({ ...reservaBase, hora: "10:00" }, AHORA);
+  assert.ok(martes10.errores.includes("Hora fuera del horario de atención"));
+  // 18:15 no se ofrece martes, pero sí viernes
+  assert.equal(validarReserva({ ...reservaBase, hora: "18:15" }, AHORA).ok, false);
+  assert.equal(validarReserva({ ...reservaBase, fecha: "2026-12-11", hora: "18:15" }, AHORA).ok, true);
+  assert.equal(validarReserva({ ...reservaBase, fecha: "2026-12-11", hora: "17:15" }, AHORA).ok, true);
 });
 
 test("rechaza horas que ya pasaron", () => {
-  const r = validarReserva({ ...reservaBase, fecha: "2026-11-30", hora: "10:00" }, AHORA);
+  const ahoraTarde = new Date("2026-12-08T23:00:00Z"); // 20:00 en Santiago
+  const r = validarReserva(reservaBase, ahoraTarde);
   assert.ok(r.errores.includes("La hora ya pasó"));
 });
 

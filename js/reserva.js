@@ -5,24 +5,12 @@
 
 const API_RESERVAS = "https://diego-agenda-api.diego-masajes.workers.dev/reservas";
 
-// Mismo horario que el Worker (lunes a viernes, bloques de una hora desde las 08:00 hasta las 19:00).
-const HORAS_ATENCION = [
-  "08:00", "09:00", "10:00", "11:00", "12:00", "13:00",
-  "14:00", "15:00", "16:00", "17:00", "18:00", "19:00",
-];
-
 // Fecha de hoy en formato AAAA-MM-DD, en hora local del navegador.
 function fechaLocalISO(fecha = new Date()) {
   const y = fecha.getFullYear();
   const m = String(fecha.getMonth() + 1).padStart(2, "0");
   const d = String(fecha.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
-}
-
-function esDiaAtendido(fechaISO) {
-  // Se fija a mediodía local para evitar desfases de zona horaria.
-  const dia = new Date(`${fechaISO}T12:00:00`).getDay();
-  return dia >= 1 && dia <= 5;
 }
 
 function horaYaPasada(fechaISO, hora) {
@@ -100,9 +88,13 @@ document.addEventListener("DOMContentLoaded", () => {
     actualizarBoton();
   };
 
-  const dibujarHoras = (ocupadas, fechaISO) => {
+  // Las horas de cada día vienen de la API (son las mismas reglas que valida el servidor).
+  const dibujarHoras = (horas, ocupadas, fechaISO) => {
     contenedorHoras.replaceChildren();
-    HORAS_ATENCION.forEach((hora) => {
+    if (!horas.length) {
+      return limpiarHoras("Ese día no atendemos. Atendemos de martes a viernes.");
+    }
+    horas.forEach((hora) => {
       const boton = document.createElement("button");
       boton.type = "button";
       boton.className = "hora-btn";
@@ -128,16 +120,12 @@ document.addEventListener("DOMContentLoaded", () => {
   const cargarHoras = async (fechaISO) => {
     horaElegida = null;
     if (!fechaISO) return limpiarHoras("Elige una fecha para ver los horarios.");
-    if (!esDiaAtendido(fechaISO)) {
-      return limpiarHoras("Atendemos de lunes a viernes. Elige otro día.");
-    }
-
     limpiarHoras("Cargando horarios…");
     try {
       const res = await fetch(`${API_RESERVAS}?fecha=${encodeURIComponent(fechaISO)}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const datos = await res.json();
-      dibujarHoras(datos.ocupadas ?? [], fechaISO);
+      dibujarHoras(datos.horas ?? [], datos.ocupadas ?? [], fechaISO);
     } catch {
       limpiarHoras("No pudimos cargar los horarios. Intenta de nuevo.");
     }
@@ -149,6 +137,16 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       abrir();
     });
+  });
+
+  // Desde la ventana de servicio: abre la reserva con el servicio ya elegido
+  document.addEventListener("abrir-reserva", (e) => {
+    const servicio = e.detail?.servicio;
+    const select = form.querySelector("select[name='servicio']");
+    if (servicio && select) select.value = servicio;
+    select.dispatchEvent(new Event("change"));
+    actualizarBoton();
+    abrir();
   });
 
   // Cerrar: botón X, fondo oscuro o tecla Escape
@@ -163,6 +161,17 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   form.addEventListener("input", actualizarBoton);
+
+  // Muestra la duración del servicio elegido (viene de data-duracion en su tarjeta)
+  const selectServicio = form.querySelector("select[name='servicio']");
+  const ayudaDuracion = document.getElementById("duracionReserva");
+  const mostrarDuracion = () => {
+    const opcion = selectServicio.selectedOptions[0];
+    const duracion = opcion?.dataset.duracion;
+    ayudaDuracion.hidden = !duracion;
+    ayudaDuracion.textContent = duracion ? `Duración de la sesión: ${duracion} minutos` : "";
+  };
+  selectServicio.addEventListener("change", mostrarDuracion);
 
   // Teléfono: solo dígitos, sin empezar con 0, 1 ni 2; máximo 8, con un espacio después de los 4 primeros ("9123 4567")
   const inputTelefono = form.querySelector("input[name='telefono']");
@@ -205,7 +214,7 @@ document.addEventListener("DOMContentLoaded", () => {
         mostrarMensaje("");
         mostrarAviso(
           "¡Reserva confirmada!",
-          `Tu sesión quedó reservada para el ${fechaLegible(datos.fecha)} a las ${datos.hora}. Te enviamos un correo con los detalles.`
+          `Tu sesión quedó reservada para el ${fechaLegible(datos.fecha)} a las ${datos.hora}. Te enviamos un correo con los detalles. Te pedimos llegar unos 15 minutos antes de tu hora, así podemos comenzar con tranquilidad.`
         );
         form.reset();
         inputFecha.value = "";

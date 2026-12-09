@@ -31,7 +31,9 @@ export function textoConfirmacion(reserva, linkAnular) {
     `Servicio: ${reserva.servicio}`,
     `Fecha: ${formatearFecha(reserva.fecha)}`,
     `Hora: ${reserva.hora}`,
+    `Duración: ${reserva.duracion} minutos`,
     "",
+    "Te pedimos llegar unos 15 minutos antes de tu hora, así podemos comenzar con tranquilidad.",
     "Te enviaremos un recordatorio el día anterior a tu sesión.",
     linkAnular ? `Si no puedes asistir, anula tu hora aquí: ${linkAnular}` : "",
     "",
@@ -45,6 +47,8 @@ export function textoRecordatorio(reserva, linkAnular) {
     `Hola ${reserva.nombre},`,
     "",
     `Te recordamos tu sesión de ${reserva.servicio} mañana ${formatearFecha(reserva.fecha)} a las ${reserva.hora}.`,
+    "",
+    "Te pedimos llegar unos 15 minutos antes de tu hora, así podemos comenzar con tranquilidad.",
     "",
     linkAnular ? `Si no puedes asistir, anula tu hora aquí: ${linkAnular}` : "",
     "",
@@ -104,11 +108,12 @@ export function plantillaCorreo({ titulo, intro, detalles, linkAnular }) {
 export function htmlConfirmacion(reserva, linkAnular) {
   return plantillaCorreo({
     titulo: "Tu sesión está reservada",
-    intro: `Hola ${reserva.nombre}, tu hora quedó agendada. Te enviaremos un recordatorio el día anterior.`,
+    intro: `Hola ${reserva.nombre}, tu hora quedó agendada. Te pedimos llegar unos 15 minutos antes de tu hora, así podemos comenzar con tranquilidad. Te enviaremos un recordatorio el día anterior.`,
     detalles: [
       ["Servicio", reserva.servicio],
       ["Fecha", formatearFecha(reserva.fecha)],
       ["Hora", reserva.hora],
+      ["Duración", `${reserva.duracion} minutos`],
     ],
     linkAnular,
   });
@@ -117,7 +122,7 @@ export function htmlConfirmacion(reserva, linkAnular) {
 export function htmlRecordatorio(reserva, linkAnular) {
   return plantillaCorreo({
     titulo: "Recordatorio: tu sesión es mañana",
-    intro: `Hola ${reserva.nombre}, te esperamos mañana para tu sesión.`,
+    intro: `Hola ${reserva.nombre}, te esperamos mañana para tu sesión. Te pedimos llegar unos 15 minutos antes de tu hora, así podemos comenzar con tranquilidad.`,
     detalles: [
       ["Servicio", reserva.servicio],
       ["Fecha", formatearFecha(reserva.fecha)],

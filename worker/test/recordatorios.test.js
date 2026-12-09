@@ -21,11 +21,18 @@ test("formatea la fecha en español", () => {
   assert.equal(formatearFecha("2027-01-01"), "1 de enero de 2027");
 });
 
-test("el correo de confirmación incluye fecha, hora y servicio", () => {
-  const texto = textoConfirmacion({ nombre: "Ana", servicio: "Reiki", fecha: "2026-12-07", hora: "10:00" });
-  assert.ok(texto.includes("Servicio: Reiki"));
+test("el correo de confirmación incluye fecha, hora, servicio y duración", () => {
+  const texto = textoConfirmacion({ nombre: "Ana", servicio: "Relajación", fecha: "2026-12-07", hora: "10:00", duracion: 45 });
+  assert.ok(texto.includes("Servicio: Relajación"));
   assert.ok(texto.includes("Fecha: 7 de diciembre de 2026"));
   assert.ok(texto.includes("Hora: 10:00"));
+  assert.ok(texto.includes("Duración: 45 minutos"));
+  assert.ok(texto.includes("llegar unos 15 minutos antes"));
+});
+
+test("el correo HTML de confirmación muestra la duración", () => {
+  const html = htmlConfirmacion({ nombre: "Ana", servicio: "Relajación", fecha: "2026-12-07", hora: "10:00", duracion: 45 }, null);
+  assert.ok(html.includes("45 minutos"));
 });
 
 test("escapa caracteres peligrosos en el HTML del correo", () => {

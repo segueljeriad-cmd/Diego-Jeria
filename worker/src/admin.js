@@ -4,6 +4,15 @@ import { escapeHtml, formatearFecha, textoRecordatorio, htmlRecordatorio } from 
 import { hoyEnChile, enviarCorreo } from "./recordatorios.js";
 import { enlaceAnular } from "./anular.js";
 import { borrarEventoCalendario } from "./calendario.js";
+import {
+  CATEGORIAS,
+  validarServicio,
+  listarServicios,
+  obtenerServicio,
+  guardarServicio,
+  eliminarServicio,
+  formatearPrecio,
+} from "./servicios.js";
 
 const DURACION_SESION_MS = 12 * 60 * 60 * 1000;
 const NOMBRE_COOKIE = "admin_sesion";
@@ -178,6 +187,19 @@ const ESTILOS = `
     .buscador { min-width: 100%; }
   }
 
+  .pestanas { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+  .pestanas a { padding: 9px 18px; border-radius: 999px; text-decoration: none; color: #2d2a32; font-weight: bold; font-size: 14px; background: #efe9f5; }
+  .pestanas a.activo { background: #1f1b26; color: #fff; }
+  .btn-primario-admin { background: #7c5cbf; color: #fff; border-color: #7c5cbf; }
+  .form-servicio { padding: 22px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .campo-form { display: grid; gap: 6px; font-size: 13px; color: #6b6672; }
+  .campo-form input, .campo-form select, .campo-form textarea { padding: 10px 12px; border-radius: 10px; border: 1.5px solid #e4dcef; font: inherit; color: #2d2a32; background: #fff; }
+  .campo-form.ancho { grid-column: 1 / -1; }
+  .acciones-form { grid-column: 1 / -1; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+  .errores { background: #fdecea; color: #c0392b; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-weight: bold; font-size: 14px; }
+  .errores p { margin: 4px 0; }
+  @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
   .confirmar { border: none; border-radius: 18px; padding: 24px; max-width: 360px; width: calc(100% - 40px); box-shadow: 0 20px 50px rgba(0,0,0,.25); color: #2d2a32; font-family: Arial, Helvetica, sans-serif; }
   .confirmar::backdrop { background: rgba(31,27,38,.55); }
   .confirmar h2 { margin: 0 0 10px; font-size: 19px; }
@@ -257,7 +279,7 @@ function botonesReserva(r, volver) {
     volver,
     titulo: "¿Estás seguro de continuar?",
     texto: "Se eliminará la hora agendada.",
-    boton: "Anular",
+    boton: "Eliminar",
     etiqueta: "Anular",
     clase: "btn-peligro",
   });
@@ -382,16 +404,7 @@ function paginaPanel(reservas, { lunes, todo = false, hoy, resumen }) {
          <a class="btn-hoy" href="/admin">Hoy</a>
        </div>`;
 
-  return pagina(
-    "Agenda · Diego",
-    `<header>
-       <div class="marca"><span class="logo">${ICONO.logo}</span> Agenda · Diego</div>
-       <form method="POST" action="/admin/salir"><button type="submit">Cerrar sesión</button></form>
-     </header>
-     <main>
-       <h1 class="titulo">Horas agendadas</h1>
-       <p class="subtitulo">${escapeHtml(fechaLarga(hoy))}</p>
-
+  const cuerpoReservas = `
        <div class="stats">
          ${tarjetaEstadistica("Hoy", resumen.hoy, resumen.hoy === 0 ? "Día libre" : horas(resumen.hoy))}
          ${tarjetaEstadistica("Próximos 7 días", resumen.proximos7, `Esta semana: ${resumen.semana}`)}
@@ -414,7 +427,32 @@ function paginaPanel(reservas, { lunes, todo = false, hoy, resumen }) {
          </select>
        </div>
 
-       <div class="card">${contenido}</div>
+       <div class="card">${contenido}</div>`;
+
+  return paginaAdmin({
+    pestana: "reservas",
+    titulo: "Horas agendadas",
+    subtitulo: fechaLarga(hoy),
+    cuerpo: cuerpoReservas,
+  });
+}
+
+// Página común del panel: encabezado, pestañas, contenido, modal de confirmación y scripts.
+function paginaAdmin({ pestana, titulo, subtitulo, cuerpo }) {
+  return pagina(
+    "Agenda · Diego",
+    `<header>
+       <div class="marca"><span class="logo">${ICONO.logo}</span> Agenda · Diego</div>
+       <form method="POST" action="/admin/salir"><button type="submit">Cerrar sesión</button></form>
+     </header>
+     <main>
+       <nav class="pestanas" aria-label="Secciones del panel">
+         <a href="/admin" class="${pestana === "reservas" ? "activo" : ""}">Reservas</a>
+         <a href="/admin?tab=servicios" class="${pestana === "servicios" ? "activo" : ""}">Servicios</a>
+       </nav>
+       <h1 class="titulo">${escapeHtml(titulo)}</h1>
+       <p class="subtitulo">${escapeHtml(subtitulo)}</p>
+       ${cuerpo}
      </main>
 
      <dialog id="modalConfirmar" class="confirmar" aria-labelledby="tituloConfirmar">
@@ -452,22 +490,126 @@ function paginaPanel(reservas, { lunes, todo = false, hoy, resumen }) {
 
          var buscar = document.getElementById("buscar");
          var servicio = document.getElementById("servicio");
-         function filtrar() {
-           var q = buscar.value.trim().toLowerCase();
-           var s = servicio.value;
-           document.querySelectorAll("[data-item]").forEach(function (el) {
-             var coincide = (!q || el.dataset.buscar.indexOf(q) !== -1) && (!s || el.dataset.servicio === s);
-             el.hidden = !coincide;
-           });
-           document.querySelectorAll("[data-dia]").forEach(function (g) {
-             g.hidden = !g.querySelector("[data-item]:not([hidden])");
-           });
+         if (buscar && servicio) {
+           var filtrar = function () {
+             var q = buscar.value.trim().toLowerCase();
+             var s = servicio.value;
+             document.querySelectorAll("[data-item]").forEach(function (el) {
+               var coincide = (!q || el.dataset.buscar.indexOf(q) !== -1) && (!s || el.dataset.servicio === s);
+               el.hidden = !coincide;
+             });
+             document.querySelectorAll("[data-dia]").forEach(function (g) {
+               g.hidden = !g.querySelector("[data-item]:not([hidden])");
+             });
+           };
+           buscar.addEventListener("input", filtrar);
+           servicio.addEventListener("change", filtrar);
          }
-         buscar.addEventListener("input", filtrar);
-         servicio.addEventListener("change", filtrar);
        })();
      </script>`
   );
+}
+
+// ---------- Servicios ----------
+
+const CATEGORIA_TEXTO = { masajes: "Masaje", terapias: "Terapia complementaria" };
+const VALORES_NUEVOS = { nombre: "", categoria: "masajes", duracion: "45", precio: "", orden: "0", descripcion: "" };
+
+function valoresDesde(s) {
+  return {
+    nombre: s.nombre,
+    categoria: s.categoria,
+    duracion: String(s.duracion_minutos),
+    precio: s.precio === null ? "" : String(s.precio),
+    orden: String(s.orden),
+    descripcion: s.descripcion,
+  };
+}
+
+function filaServicio(s) {
+  const eliminar = formConfirmar({
+    accion: "/admin/servicios/eliminar",
+    id: s.id,
+    volver: "/admin?tab=servicios",
+    titulo: "¿Eliminar servicio?",
+    texto: `Se eliminará «${s.nombre}» del sitio y de las opciones al reservar. Las reservas ya hechas no cambian.`,
+    boton: "Eliminar",
+    etiqueta: "Eliminar",
+    clase: "btn-peligro",
+  });
+  return `<tr>
+    <td><div class="cliente">${escapeHtml(s.nombre)}</div></td>
+    <td><span class="chip-servicio">${escapeHtml(CATEGORIA_TEXTO[s.categoria] ?? s.categoria)}</span></td>
+    <td>${Number(s.duracion_minutos)} min</td>
+    <td>${escapeHtml(formatearPrecio(s.precio))}</td>
+    <td><div class="acciones">
+      <a class="btn-pill" href="/admin?tab=servicios&accion=editar&id=${Number(s.id)}">Editar</a>
+      ${eliminar}
+    </div></td>
+  </tr>`;
+}
+
+function paginaListaServicios(servicios) {
+  const contenido = servicios.length
+    ? `<div class="scroll"><table>
+         <thead><tr><th>Nombre</th><th>Categoría</th><th>Duración</th><th>Precio</th><th style="text-align:right">Acciones</th></tr></thead>
+         <tbody>${servicios.map(filaServicio).join("")}</tbody>
+       </table></div>`
+    : `<p class="vacio">Aún no hay servicios. Agrega el primero.</p>`;
+
+  return paginaAdmin({
+    pestana: "servicios",
+    titulo: "Servicios",
+    subtitulo: "Lo que ven los clientes en el sitio y las opciones al reservar.",
+    cuerpo: `<div class="barra">
+               <a class="btn-pill btn-primario-admin" href="/admin?tab=servicios&accion=nuevo">Agregar servicio</a>
+             </div>
+             <div class="card">${contenido}</div>`,
+  });
+}
+
+function paginaFormServicio({ id = null, valores, errores = [] }) {
+  const v = valores;
+  const opcionesCategoria = CATEGORIAS
+    .map((c) => `<option value="${c}" ${v.categoria === c ? "selected" : ""}>${escapeHtml(CATEGORIA_TEXTO[c])}</option>`)
+    .join("");
+  const bloqueErrores = errores.length
+    ? `<div class="errores">${errores.map((e) => `<p>${escapeHtml(e)}</p>`).join("")}</div>`
+    : "";
+
+  return paginaAdmin({
+    pestana: "servicios",
+    titulo: id ? "Editar servicio" : "Nuevo servicio",
+    subtitulo: "Los cambios se ven en el sitio al publicarse.",
+    cuerpo: `<div class="card form-servicio">
+        ${bloqueErrores}
+        <form method="POST" action="/admin/servicios/guardar" class="form-grid">
+          ${id ? `<input type="hidden" name="id" value="${Number(id)}">` : ""}
+          <label class="campo-form">Nombre
+            <input name="nombre" required maxlength="80" value="${escapeHtml(v.nombre)}">
+          </label>
+          <label class="campo-form">Categoría
+            <select name="categoria">${opcionesCategoria}</select>
+          </label>
+          <label class="campo-form">Duración (minutos)
+            <input type="number" name="duracion" min="15" max="240" required value="${escapeHtml(v.duracion)}">
+          </label>
+          <label class="campo-form">Precio en pesos (vacío = Por definir)
+            <input type="number" name="precio" min="0" step="1" value="${escapeHtml(v.precio)}">
+          </label>
+          <label class="campo-form">Orden en el sitio
+            <input type="number" name="orden" min="0" max="999" value="${escapeHtml(v.orden)}">
+          </label>
+          <label class="campo-form ancho">Descripción
+            <textarea name="descripcion" rows="5" maxlength="1000">${escapeHtml(v.descripcion)}</textarea>
+          </label>
+          <div class="acciones-form">
+            <a class="btn-pill" href="/admin?tab=servicios">Cancelar</a>
+            <button type="submit" class="btn-pill btn-primario-admin">Guardar</button>
+          </div>
+        </form>
+      </div>`,
+  });
 }
 
 // Contadores del resumen superior. Solo cuentan horas activas desde hoy en adelante.
@@ -543,6 +685,18 @@ export async function rutaAdmin(request, env, url) {
 
   if (ruta === "/admin" && metodo === "GET") {
     if (!(await haySesion(request, env))) return respuestaHtml(paginaLogin());
+
+    if (url.searchParams.get("tab") === "servicios") {
+      const accion = url.searchParams.get("accion");
+      if (accion === "nuevo") return respuestaHtml(paginaFormServicio({ valores: VALORES_NUEVOS }));
+      if (accion === "editar") {
+        const servicio = await obtenerServicio(env, Number(url.searchParams.get("id")));
+        if (!servicio) return redirigir("/admin?tab=servicios");
+        return respuestaHtml(paginaFormServicio({ id: servicio.id, valores: valoresDesde(servicio) }));
+      }
+      return respuestaHtml(paginaListaServicios(await listarServicios(env)));
+    }
+
     const hoy = hoyEnChile();
     const pedida = url.searchParams.get("semana");
     const base = pedida && FECHA_VALIDA.test(pedida) ? pedida : hoy;
@@ -557,6 +711,40 @@ export async function rutaAdmin(request, env, url) {
 
     const reservas = await listarSemana(env, lunes, domingo);
     return respuestaHtml(paginaPanel(reservas, { lunes, hoy, resumen }));
+  }
+
+  if (ruta === "/admin/servicios/guardar" && metodo === "POST") {
+    if (!(await haySesion(request, env))) return redirigir("/admin");
+    const form = await request.formData();
+    const idTexto = String(form.get("id") ?? "");
+    const id = /^\d+$/.test(idTexto) ? Number(idTexto) : null;
+    const valores = {
+      nombre: String(form.get("nombre") ?? ""),
+      categoria: String(form.get("categoria") ?? ""),
+      duracion: String(form.get("duracion") ?? ""),
+      precio: String(form.get("precio") ?? ""),
+      orden: String(form.get("orden") ?? ""),
+      descripcion: String(form.get("descripcion") ?? ""),
+    };
+    const { ok, errores, datos } = validarServicio(valores);
+    if (!ok) return respuestaHtml(paginaFormServicio({ id, valores, errores }), 400);
+    try {
+      await guardarServicio(env, id, datos);
+    } catch (err) {
+      if (String(err?.message) === "NOMBRE_REPETIDO") {
+        return respuestaHtml(paginaFormServicio({ id, valores, errores: ["Ya existe un servicio con ese nombre."] }), 400);
+      }
+      throw err;
+    }
+    return redirigir("/admin?tab=servicios");
+  }
+
+  if (ruta === "/admin/servicios/eliminar" && metodo === "POST") {
+    if (!(await haySesion(request, env))) return redirigir("/admin");
+    const form = await request.formData();
+    const id = Number(form.get("id"));
+    if (Number.isInteger(id) && id > 0) await eliminarServicio(env, id);
+    return redirigir(volverSeguro(form.get("volver")));
   }
 
   if (ruta === "/admin/login" && metodo === "POST") {

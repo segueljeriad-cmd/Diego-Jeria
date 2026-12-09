@@ -1,13 +1,15 @@
 // Lógica pura de validación de reservas (sin efectos secundarios).
 
-// HORARIO DE ATENCIÓN: lunes a viernes, 08:00 a 20:00.
-// dias: 0 = domingo ... 6 = sábado
-export const HORARIO = {
-  dias: [1, 2, 3, 4, 5],
-  inicio: "08:00",
-  fin: "20:00",
-  duracionMinutos: 60,
+// HORARIO DE ATENCIÓN (definitivo): horas de inicio de cada sesión, según el día.
+// Clave = día de la semana (0 = domingo ... 6 = sábado). Cada sesión dura 45 minutos.
+// Lunes, sábado y domingo no se atiende.
+export const HORAS_POR_DIA = {
+  2: ["19:15", "20:15"], // martes
+  3: ["19:15", "20:15"], // miércoles
+  4: ["19:15", "20:15"], // jueves
+  5: ["17:15", "18:15", "19:15", "20:15"], // viernes
 };
+
 
 const REGEX_FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const REGEX_HORA = /^\d{2}:\d{2}$/;
@@ -19,29 +21,19 @@ export function esFechaValida(fecha) {
   return d.getUTCFullYear() === anio && d.getUTCMonth() === mes - 1 && d.getUTCDate() === dia;
 }
 
-export function aMinutos(hora) {
-  const [h, m] = hora.split(":").map(Number);
-  return h * 60 + m;
-}
-
-// Lista de horas de inicio posibles según HORARIO (ej: "09:00", "10:00", ...)
-export function horasPosibles() {
-  const horas = [];
-  for (let min = aMinutos(HORARIO.inicio); min + HORARIO.duracionMinutos <= aMinutos(HORARIO.fin); min += HORARIO.duracionMinutos) {
-    const h = String(Math.floor(min / 60)).padStart(2, "0");
-    const m = String(min % 60).padStart(2, "0");
-    horas.push(`${h}:${m}`);
-  }
-  return horas;
+// Horas de inicio que se ofrecen en una fecha (lista vacía si no se atiende).
+export function horasDelDia(fecha) {
+  if (!esFechaValida(fecha)) return [];
+  const dia = new Date(`${fecha}T00:00:00Z`).getUTCDay();
+  return HORAS_POR_DIA[dia] ?? [];
 }
 
 export function esDiaAtendido(fecha) {
-  const dia = new Date(`${fecha}T00:00:00Z`).getUTCDay();
-  return HORARIO.dias.includes(dia);
+  return horasDelDia(fecha).length > 0;
 }
 
-export function esHoraValida(hora) {
-  return typeof hora === "string" && REGEX_HORA.test(hora) && horasPosibles().includes(hora);
+export function esHoraValida(fecha, hora) {
+  return typeof hora === "string" && REGEX_HORA.test(hora) && horasDelDia(fecha).includes(hora);
 }
 
 // ahora: Date. Se compara en hora de Chile (America/Santiago), porque el Worker
@@ -65,9 +57,9 @@ export function validarReserva(datos, ahora = new Date()) {
   if (!esFechaValida(fecha)) errores.push("Fecha inválida");
   else if (!esDiaAtendido(fecha)) errores.push("Día no atendido");
 
-  if (!esHoraValida(hora)) errores.push("Hora fuera del horario de atención");
+  if (!esHoraValida(fecha, hora)) errores.push("Hora fuera del horario de atención");
 
-  if (esFechaValida(fecha) && esHoraValida(hora) && !esFechaFutura(fecha, hora, ahora)) {
+  if (esFechaValida(fecha) && esHoraValida(fecha, hora) && !esFechaFutura(fecha, hora, ahora)) {
     errores.push("La hora ya pasó");
   }
 
@@ -75,11 +67,11 @@ export function validarReserva(datos, ahora = new Date()) {
     errores.push("Nombre inválido");
   }
 
-  // Celular chileno: +569 seguido de 8 dígitos, que no pueden empezar con 0, 1 ni 2.
   if (!esEmailValido(email)) {
     errores.push("Correo inválido");
   }
 
+  // Celular chileno: +569 seguido de 8 dígitos, que no pueden empezar con 0, 1 ni 2.
   if (typeof telefono !== "string" || !/^\+569[3-9][0-9]{7}$/.test(telefono.replace(/\s/g, ""))) {
     errores.push("Teléfono inválido");
   }
