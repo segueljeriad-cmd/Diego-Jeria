@@ -17,7 +17,7 @@
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(31, 27, 38, 0.55);
+  background: rgba(47, 51, 34, 0.55);
   backdrop-filter: blur(4px);
 }
 
@@ -50,7 +50,7 @@
   color: var(--color-dark);
   transition: background var(--transition);
 }
-.modal-close:hover { background: #f0ebf7; }
+.modal-close:hover { background: #eef1e6; }
 
 .modal-card h2 {
   font-family: var(--font-head);
@@ -81,7 +81,7 @@
   width: 100%;
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1.5px solid #e4dcef;
+  border: 1.5px solid #e3e7dd;
   background: var(--color-bg);
   font: inherit;
   font-weight: 400;
@@ -93,7 +93,7 @@
 .campo select:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 4px rgba(124, 92, 191, 0.15);
+  box-shadow: 0 0 0 4px rgba(138, 146, 51, 0.15);
 }
 
 .campo-titulo {
@@ -116,7 +116,7 @@
 .hora-btn {
   padding: 10px 6px;
   border-radius: 12px;
-  border: 1.5px solid #e4dcef;
+  border: 1.5px solid #e3e7dd;
   background: var(--color-surface);
   font-weight: 600;
   color: var(--color-text);
@@ -132,13 +132,13 @@
   background: var(--color-primary);
   border-color: var(--color-primary);
   color: #fff;
-  box-shadow: 0 8px 18px rgba(124, 92, 191, 0.3);
+  box-shadow: 0 8px 18px rgba(138, 146, 51, 0.3);
 }
 
 .hora-btn:disabled {
-  background: #f3f0f7;
-  border-color: #f3f0f7;
-  color: #b3adbd;
+  background: #f2f4ec;
+  border-color: #f2f4ec;
+  color: #a9b08f;
   text-decoration: line-through;
   cursor: not-allowed;
 }
@@ -206,10 +206,10 @@
   place-items: center;
   padding: 0 14px;
   border-radius: 12px;
-  background: #f3edfa;
+  background: #f2f4ec;
   color: var(--color-primary-dark);
   font-weight: 700;
-  border: 1.5px solid #e4dcef;
+  border: 1.5px solid #e3e7dd;
   user-select: none;
 }
 
@@ -237,7 +237,7 @@
   text-align: left;
 }
 .modal-aviso::backdrop {
-  background: rgba(31, 27, 38, 0.55);
+  background: rgba(47, 51, 34, 0.55);
   backdrop-filter: blur(3px);
 }
 .modal-aviso h2 {
@@ -265,7 +265,7 @@
   color: var(--color-dark);
   cursor: pointer;
 }
-.modal-aviso-x:hover { background: #f0ebf7; }
+.modal-aviso-x:hover { background: #eef1e6; }
 .modal-aviso-cerrar {
   width: 100%;
   border: none;
@@ -300,8 +300,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 14px 0;
-  border-top: 1px solid #efe9f5;
-  border-bottom: 1px solid #efe9f5;
+  border-top: 1px solid #eef1e6;
+  border-bottom: 1px solid #eef1e6;
   margin: 0 0 22px;
 }
 .servicio-precio span { color: var(--color-muted); }
