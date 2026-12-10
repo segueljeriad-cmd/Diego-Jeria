@@ -6,7 +6,7 @@ import { enlaceAnular } from "./anular.js";
 import { borrarEventoCalendario } from "./calendario.js";
 import { ICONOS, svgIcono } from "./iconos.js";
 import { formatearNombre } from "./validar.js";
-import { LOGO_CLARO_PNG, FAVICON_SVG } from "./logo.js";
+import { LOGO_VERDE_PNG, FAVICON_SVG } from "./logo.js";
 import {
   CATEGORIAS,
   validarServicio,
@@ -264,10 +264,10 @@ function redirigir(destino, cookie) {
 function paginaLogin(error = "") {
   return pagina(
     "Administración · Diego",
-    `<div style="min-height:100vh;display:grid;place-items:center;align-content:center;gap:24px;padding:20px;box-sizing:border-box">
-       <img src="${LOGO_CLARO_PNG}" alt="Diego Seguel" width="960" height="320" style="width:min(260px,70vw);height:auto;display:block">
+    `<div style="min-height:100vh;display:grid;place-items:center;align-content:center;padding:20px;box-sizing:border-box">
        <main style="width:100%;max-width:380px;box-sizing:border-box">
-       <div class="card" style="padding:24px;box-sizing:border-box">
+       <img src="${LOGO_VERDE_PNG}" alt="Diego Seguel" width="960" height="320" style="display:block;width:100%;height:auto;border-radius:18px 18px 0 0">
+       <div class="card" style="padding:24px;box-sizing:border-box;margin:0;border-radius:0 0 18px 18px">
          <h1 class="titulo" style="margin:0 0 16px;text-align:center">Administración</h1>
          <form method="POST" action="/admin/login" style="display:grid;gap:12px">
            <div style="position:relative">
