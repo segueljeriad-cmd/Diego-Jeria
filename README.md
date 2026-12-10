@@ -64,21 +64,18 @@ npx wrangler d1 create diego-agenda
 
 Copia el `database_id` que muestra el comando y reemplázalo en `worker/wrangler.toml` (campo `database_id`).
 
-Luego aplica el esquema y las migraciones en este orden exacto:
+Luego aplica el esquema completo, **un solo comando**:
 
 ```
 npx wrangler d1 execute diego-agenda --remote --file=schema.sql
-npx wrangler d1 execute diego-agenda --remote --file=migrations/005_calendario.sql
-npx wrangler d1 execute diego-agenda --remote --file=migrations/006_servicios.sql
-npx wrangler d1 execute diego-agenda --remote --file=migrations/007_precios.sql
 ```
 
+`schema.sql` crea las tablas `reservas` y `servicios` y carga los 8 servicios con sus precios, tal como están hoy en producción. Ejecútalo una sola vez, en una base vacía.
+
 Notas importantes:
-- `schema.sql` ya incluye las migraciones 002, 003 y 004. No las ejecutes en una base nueva: fallarían por columnas duplicadas.
-- Las migraciones 005, 006 y 007 **no** están en `schema.sql`, así que hay que aplicarlas por separado.
-- La 006 crea la tabla `servicios` y carga los 9 servicios. Si la ejecutas dos veces, los servicios se duplican.
-- La 007 deja los precios y une las dos terapias de chakras en un solo servicio.
-- Si una base ya tiene las migraciones 002 a 007, no vuelvas a ejecutarlas. Al repetir la 005 aparece el error «duplicate column name»: significa que ya estaba aplicada.
+- Las carpetas `worker/migrations/` (002 a 007) son el historial de cambios de la base de datos que ya se aplicó en producción. **Para una base nueva no las ejecutes**: `schema.sql` ya las incluye todas, y volverlas a correr falla o duplica datos.
+- Si una base ya existente está al día, tampoco hace falta tocarla. Al repetir la 005 aparece «duplicate column name»: significa que ya estaba aplicada.
+- Los cambios de servicios (precios, textos, duración) se hacen desde el panel `/admin`, no volviendo a ejecutar el esquema.
 
 ### 2. Secretos del Worker
 
@@ -168,7 +165,7 @@ package.json          Scripts: dev y test
 worker/
   src/                Código del Worker (API, panel, correos, calendario, validaciones)
   migrations/         Cambios de base de datos (002 a 007)
-  schema.sql          Esquema base de la tabla de reservas
+  schema.sql          Esquema completo para una base nueva (reservas y servicios)
   apps-script/        Script para el calendario de Google
   test/               Pruebas automáticas
   wrangler.toml       Configuración del Worker, D1, cron y variables

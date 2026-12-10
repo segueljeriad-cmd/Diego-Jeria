@@ -10,7 +10,7 @@ Memoria del proyecto entre sesiones. Máximo ~50 líneas.
 - Precios cargados: Reiki 30.000, Tameana 25.000, Descontracturante 25.000, Piedras calientes 30.000, Relajación 20.000, Masaje reductivo 20.000, Masaje de drenaje linfático 20.000, Desbloqueo y alineación de chakras 20.000.
 - Calendario: cada reserva confirmada crea un evento en Google Calendar vía Apps Script; anular la borra.
 - Correos: confirmación, recordatorio (cron diario 14:00 UTC) y anulación, con Resend.
-- Migraciones aplicadas en producción: 002 a 007. `schema.sql` cubre las 002 a 004.
+- Migraciones aplicadas en producción: 002 a 007. `schema.sql` es el esquema completo para una base nueva (incluye 002 a 007).
 - Pruebas: 39, en verde.
 - Commits recientes en `main`: merges de feature/botones-hover (PR #9) y anteriores.
 
