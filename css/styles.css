@@ -150,7 +150,8 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   font-weight: 700;
   color: var(--color-dark);
 }
-.logo-img { display: block; height: 68px; width: auto; }
+/* El PNG trae ~21px de margen blanco a la izquierda; se compensa para alinear el logo con las tarjetas */
+.logo-img { display: block; height: 68px; width: auto; margin-left: -21px; }
 
 .logo span { color: var(--paleta-verde-salvia); }
 
