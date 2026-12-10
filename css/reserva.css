@@ -17,7 +17,7 @@
 .modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(47, 51, 34, 0.55);
+  background: rgba(31, 36, 33, 0.55);
   backdrop-filter: blur(4px);
 }
 
@@ -81,7 +81,7 @@
   width: 100%;
   padding: 12px 14px;
   border-radius: 12px;
-  border: 1.5px solid #e3e7dd;
+  border: 1.5px solid #dce4d7;
   background: var(--color-bg);
   font: inherit;
   font-weight: 400;
@@ -93,7 +93,7 @@
 .campo select:focus {
   outline: none;
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 4px rgba(138, 146, 51, 0.15);
+  box-shadow: 0 0 0 4px rgba(46, 71, 54, 0.15);
 }
 
 .campo-titulo {
@@ -116,7 +116,7 @@
 .hora-btn {
   padding: 10px 6px;
   border-radius: 12px;
-  border: 1.5px solid #e3e7dd;
+  border: 1.5px solid #dce4d7;
   background: var(--color-surface);
   font-weight: 600;
   color: var(--color-text);
@@ -132,7 +132,7 @@
   background: var(--color-primary);
   border-color: var(--color-primary);
   color: #fff;
-  box-shadow: 0 8px 18px rgba(138, 146, 51, 0.3);
+  box-shadow: 0 8px 18px rgba(46, 71, 54, 0.3);
 }
 
 .hora-btn:disabled {
@@ -209,7 +209,7 @@
   background: #f2f4ec;
   color: var(--color-primary-dark);
   font-weight: 700;
-  border: 1.5px solid #e3e7dd;
+  border: 1.5px solid #dce4d7;
   user-select: none;
 }
 
@@ -237,7 +237,7 @@
   text-align: left;
 }
 .modal-aviso::backdrop {
-  background: rgba(47, 51, 34, 0.55);
+  background: rgba(31, 36, 33, 0.55);
   backdrop-filter: blur(3px);
 }
 .modal-aviso h2 {
