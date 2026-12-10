@@ -24,10 +24,10 @@ test("formatea la fecha en español", () => {
 test("el correo de confirmación incluye fecha, hora, servicio y duración", () => {
   const texto = textoConfirmacion({ nombre: "Ana", servicio: "Relajación", fecha: "2026-12-07", hora: "10:00", duracion: 45 });
   assert.ok(texto.includes("Servicio: Relajación"));
-  assert.ok(texto.includes("Fecha: 7 de diciembre de 2026"));
-  assert.ok(texto.includes("Hora: 10:00"));
-  assert.ok(texto.includes("Duración: 45 minutos"));
-  assert.ok(texto.includes("llegar unos 15 minutos antes"));
+  assert.ok(texto.includes("Fecha: lunes, 7 de diciembre de 2026"));
+  assert.ok(texto.includes("Hora: 10:00 hrs"));
+  assert.ok(texto.includes("Duración: 45 minutos (aproximadamente)"));
+  assert.ok(texto.includes("Te esperamos 15 minutos antes"));
 });
 
 test("el correo HTML de confirmación muestra la duración", () => {

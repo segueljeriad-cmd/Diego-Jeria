@@ -125,7 +125,14 @@
 
 .hora-btn:hover:not(:disabled) {
   border-color: var(--color-primary);
+  background: #dce4d7;
   color: var(--color-primary);
+}
+
+.hora-btn[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: #fff;
 }
 
 .hora-btn[aria-pressed="true"] {
@@ -243,11 +250,13 @@
 .modal-aviso h2 {
   font-family: var(--font-head);
   font-size: 1.5rem;
-  margin: 0 30px 10px 0;
+  margin: 0 0 10px;
+  text-align: center;
   color: #2f8f5b;
 }
 .modal-aviso p {
   margin: 0 0 22px;
+  text-align: center;
   color: var(--color-muted);
   line-height: 1.6;
 }
@@ -312,4 +321,19 @@
   text-align: center;
   font-size: 0.85rem;
   color: var(--color-muted);
+}
+
+/* Nombre del cliente: siempre en mayúsculas */
+
+.aviso-destacado {
+  background: #f7f5f0;
+  border: 1px solid #dce4d7;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin: 0 0 16px;
+  text-align: center;
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-primary);
 }

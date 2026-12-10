@@ -4,6 +4,9 @@ import { escapeHtml, formatearFecha, textoRecordatorio, htmlRecordatorio } from 
 import { hoyEnChile, enviarCorreo } from "./recordatorios.js";
 import { enlaceAnular } from "./anular.js";
 import { borrarEventoCalendario } from "./calendario.js";
+import { ICONOS, svgIcono } from "./iconos.js";
+import { formatearNombre } from "./validar.js";
+import { LOGO_CLARO_PNG } from "./logo.js";
 import {
   CATEGORIAS,
   validarServicio,
@@ -12,6 +15,7 @@ import {
   guardarServicio,
   eliminarServicio,
   formatearPrecio,
+  iconosOcupados,
 } from "./servicios.js";
 
 const DURACION_SESION_MS = 12 * 60 * 60 * 1000;
@@ -125,11 +129,11 @@ const ICONO = {
 const ESTILOS = `
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f7f9f3; color: #1f2421; }
-  header { background: #1f2421; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: #fafbf8; color: #1f2421; }
+  header { background: #2e4736; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .marca { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 16px; }
-  .logo { width: 28px; height: 28px; border-radius: 8px; background: #2e4736; display: grid; place-items: center; }
-  header button { background: #fff; color: #1f2421; border: none; border-radius: 999px; padding: 9px 18px; font: inherit; font-weight: bold; cursor: pointer; }
+  .logo { width: 28px; height: 28px; border-radius: 8px; background: #94b08e; display: grid; place-items: center; }
+  header button { background: #fff; color: #2e4736; border: none; border-radius: 999px; padding: 9px 18px; font: inherit; font-weight: bold; cursor: pointer; }
   main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 40px; }
   h1.titulo { margin: 0; font-size: 22px; }
   .subtitulo { margin: 4px 0 18px; color: #626661; font-size: 13px; }
@@ -143,7 +147,7 @@ const ESTILOS = `
   .barra { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
   .segmento { display: inline-flex; background: #eef1e6; border-radius: 999px; padding: 4px; }
   .segmento a { padding: 8px 16px; border-radius: 999px; text-decoration: none; color: #1f2421; font-size: 14px; font-weight: bold; }
-  .segmento a.activo { background: #1f2421; color: #fff; }
+  .segmento a.activo { background: #2e4736; color: #fff; }
   .semana { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: bold; }
   .btn-circulo { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #dce4d7; background: #fff; display: grid; place-items: center; color: #1f2421; text-decoration: none; }
   .btn-hoy { padding: 7px 14px; border-radius: 999px; border: 1.5px solid #dce4d7; background: #fff; color: #1f2421; text-decoration: none; font-size: 13px; font-weight: bold; }
@@ -160,9 +164,9 @@ const ESTILOS = `
   .hora { font-weight: bold; font-size: 15px; }
   .cliente { font-weight: bold; }
   .subtexto { color: #626661; font-size: 12px; margin-top: 2px; }
-  .chip-servicio { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #eef1e6; font-size: 12px; font-weight: bold; }
+  .chip-servicio { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #dce4d7; color: #2e4736; font-size: 12px; font-weight: bold; }
   .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; white-space: nowrap; }
-  .chip-pendiente { background: #f2f4ec; color: #22382b; }
+  .chip-pendiente { background: #f2f4ec; color: #2e4736; }
   .chip-enviado { background: #e6f6ee; color: #2f8f5b; }
   .acciones { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
   .acciones form { margin: 0; }
@@ -170,10 +174,16 @@ const ESTILOS = `
   .btn-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid #dce4d7; background: #fff; color: #1f2421; font: inherit; font-size: 13px; font-weight: bold; cursor: pointer; text-decoration: none; }
   .btn-pill:disabled { opacity: .45; cursor: not-allowed; }
   .btn-peligro { background: #c0392b; border-color: #c0392b; color: #fff; }
+  .btn-pill:hover, .btn-icono:hover, .btn-circulo:hover, .btn-hoy:hover { border-color: #94b08e; color: #2e4736; background: #f2f4ec; }
+  .btn-peligro:hover { background: #a93226; border-color: #a93226; color: #fff; }
+  .segmento a:hover, .pestanas a:hover { color: #2e4736; }
+  .segmento a.activo:hover, .pestanas a.activo:hover { color: #fff; }
+  .btn-primario-admin:hover { background: #b0553a; border-color: #b0553a; color: #fff; }
+  header button:hover { background: #dce4d7; }
   .vacio { color: #626661; padding: 24px; margin: 0; }
 
   .lista-tarjetas { display: none; padding: 4px 14px 14px; }
-  .dia-cabecera { margin: 16px 0 8px; font-size: 14px; color: #22382b; }
+  .dia-cabecera { margin: 16px 0 8px; font-size: 14px; color: #2e4736; }
   .tarjeta { border-top: 1px solid #eef1e6; padding: 14px 0; }
   .tarjeta-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .tarjeta-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
@@ -189,8 +199,8 @@ const ESTILOS = `
 
   .pestanas { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
   .pestanas a { padding: 9px 18px; border-radius: 999px; text-decoration: none; color: #1f2421; font-weight: bold; font-size: 14px; background: #eef1e6; }
-  .pestanas a.activo { background: #1f2421; color: #fff; }
-  .btn-primario-admin { background: #2e4736; color: #fff; border-color: #2e4736; }
+  .pestanas a.activo { background: #2e4736; color: #fff; }
+  .btn-primario-admin { background: #c86446; color: #fff; border-color: #c86446; }
   .form-servicio { padding: 22px; }
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
   .campo-form { display: grid; gap: 6px; font-size: 13px; color: #626661; }
@@ -200,12 +210,27 @@ const ESTILOS = `
   .errores { background: #fdecea; color: #c0392b; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-weight: bold; font-size: 14px; }
   .errores p { margin: 4px 0; }
   @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
-  .confirmar { border: none; border-radius: 18px; padding: 24px; max-width: 360px; width: calc(100% - 40px); box-shadow: 0 20px 50px rgba(0,0,0,.25); color: #1f2421; font-family: Arial, Helvetica, sans-serif; }
+  .confirmar { border: none; border-radius: 18px; padding: 24px; max-width: 360px; width: calc(100% - 40px); box-shadow: 0 20px 50px rgba(0,0,0,.25); color: #1f2421; font-family: Georgia, "Times New Roman", serif; }
   .confirmar::backdrop { background: rgba(47,51,34,.55); }
   .confirmar h2 { margin: 0 0 10px; font-size: 19px; }
   .confirmar p { margin: 0 0 20px; color: #626661; line-height: 1.5; }
   .confirmar .acciones { justify-content: flex-end; }
+  .iconos-fieldset { border: none; margin: 0; padding: 0; }
+  .iconos-fieldset legend { font-size: 13px; color: #626661; padding: 0; margin-bottom: 8px; }
+  .iconos-grilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 10px; }
+  .icono-opcion { position: relative; display: grid; justify-items: center; gap: 4px; font-size: 12px; color: #33362b; cursor: pointer; }
+  .icono-opcion input { position: absolute; opacity: 0; pointer-events: none; }
+  .icono-caja { width: 52px; height: 52px; border-radius: 14px; background: #dce4d7; color: #2e4736; display: grid; place-items: center; border: 2px solid transparent; transition: background .2s, color .2s, border-color .2s; }
+  .icono-caja svg { width: 26px; height: 26px; }
+  .icono-opcion:hover .icono-caja { border-color: #94b08e; }
+  .icono-opcion.ocupado { opacity: .45; cursor: not-allowed; }
+  .icono-opcion.ocupado .icono-caja { background: #eef1e6; color: #626661; }
+  .icono-opcion.ocupado:hover .icono-caja { border-color: transparent; }
+  .icono-opcion input:checked + .icono-caja { background: #2e4736; color: #fff; }
+  .icono-opcion input:focus-visible + .icono-caja { outline: 3px solid #94b08e; outline-offset: 2px; }
   .confirmar button { padding: 11px 18px; border: none; border-radius: 999px; font: inherit; font-weight: bold; cursor: pointer; }
+  .confirmar button[value="cancelar"]:hover { background: #dce4d7 !important; color: #2e4736 !important; }
+  .confirmar button[value="aceptar"]:hover { background: #a93226 !important; }
 `;
 
 function pagina(titulo, cuerpo) {
@@ -238,17 +263,41 @@ function redirigir(destino, cookie) {
 function paginaLogin(error = "") {
   return pagina(
     "Administración · Diego",
-    `<main style="max-width:380px;margin-top:60px">
-       <div class="card" style="padding:20px">
-         <h1 class="titulo" style="margin:0 0 16px">Administración</h1>
+    `<div style="min-height:100vh;display:grid;place-items:center;align-content:center;gap:24px;padding:20px;box-sizing:border-box">
+       <img src="${LOGO_CLARO_PNG}" alt="Diego Seguel" width="960" height="320" style="width:min(260px,70vw);height:auto;display:block">
+       <main style="width:100%;max-width:380px;box-sizing:border-box">
+       <div class="card" style="padding:24px;box-sizing:border-box">
+         <h1 class="titulo" style="margin:0 0 16px;text-align:center">Administración</h1>
          <form method="POST" action="/admin/login" style="display:grid;gap:12px">
-           <input type="password" name="clave" placeholder="Clave de acceso" required autofocus
-             style="padding:10px 12px;border-radius:10px;border:1.5px solid #dce4d7;font:inherit">
-           <button type="submit" style="padding:10px 16px;border:none;border-radius:999px;background:#2e4736;color:#fff;font:inherit;font-weight:bold;cursor:pointer">Entrar</button>
+           <div style="position:relative">
+             <input type="password" id="claveAcceso" name="clave" placeholder="Clave de acceso" required autofocus autocomplete="current-password"
+               style="width:100%;box-sizing:border-box;padding:12px 48px 12px 12px;border-radius:10px;border:1.5px solid #dce4d7;font:inherit;font-size:16px">
+             <button type="button" id="mostrarClave" aria-label="Mostrar clave" title="Mostrar clave"
+               style="position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;background:none;cursor:pointer;color:#626661;display:grid;place-items:center;border-radius:50%">
+               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M2 2l20 20"/></svg>
+             </button>
+           </div>
+           <script>
+             (function () {
+               var campo = document.getElementById("claveAcceso");
+               var boton = document.getElementById("mostrarClave");
+               var ojoAbierto = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+               var ojoCerrado = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="M2 2l20 20"/></svg>';
+               boton.addEventListener("click", function () {
+                 var oculta = campo.type === "password";
+                 campo.type = oculta ? "text" : "password";
+                 boton.innerHTML = oculta ? ojoAbierto : ojoCerrado;
+                 boton.setAttribute("aria-label", oculta ? "Ocultar clave" : "Mostrar clave");
+                 boton.title = oculta ? "Ocultar clave" : "Mostrar clave";
+               });
+             })();
+           </script>
+           <button type="submit" style="width:100%;padding:12px 16px;border:none;border-radius:999px;background:#2e4736;color:#fff;font:inherit;font-weight:bold;cursor:pointer">Entrar</button>
            ${error ? `<p style="color:#c0392b;font-weight:bold;margin:0">${escapeHtml(error)}</p>` : ""}
          </form>
        </div>
-     </main>`
+       </main>
+     </div>`
   );
 }
 
@@ -303,7 +352,7 @@ function filaReserva(r, volver) {
   const buscar = `${r.nombre} ${r.telefono} ${r.email ?? ""}`.toLowerCase();
   return `<tr data-item data-buscar="${escapeHtml(buscar)}" data-servicio="${escapeHtml(r.servicio)}">
     <td class="hora">${escapeHtml(r.hora)}</td>
-    <td><div class="cliente">${escapeHtml(r.nombre)}</div><div class="subtexto">${escapeHtml(r.telefono)}</div></td>
+    <td><div class="cliente">${escapeHtml(formatearNombre(r.nombre))}</div><div class="subtexto">${escapeHtml(r.telefono)}</div></td>
     <td><span class="chip-servicio">${escapeHtml(r.servicio)}</span></td>
     <td class="subtexto" style="font-size:13px;color:#1f2421">${escapeHtml(r.email ?? "—")}</td>
     <td>${chipRecordatorio(r.recordatorio_enviado)}</td>
@@ -323,7 +372,7 @@ function tarjetaReserva(r, volver) {
       <span class="hora" style="font-size:22px">${escapeHtml(r.hora)}</span>
       ${chipRecordatorio(r.recordatorio_enviado)}
     </div>
-    <div class="cliente" style="margin-top:6px;font-size:16px">${escapeHtml(r.nombre)}</div>
+    <div class="cliente" style="margin-top:6px;font-size:16px">${escapeHtml(formatearNombre(r.nombre))}</div>
     <div class="subtexto">${escapeHtml(r.servicio)} · ${escapeHtml(r.telefono)}</div>
     <div class="tarjeta-acciones">
       <a class="btn-pill" href="tel:${escapeHtml(String(r.telefono).replace(/\s/g, ""))}">Llamar</a>
@@ -442,7 +491,7 @@ function paginaAdmin({ pestana, titulo, subtitulo, cuerpo }) {
   return pagina(
     "Agenda · Diego",
     `<header>
-       <div class="marca"><span class="logo">${ICONO.logo}</span> Agenda · Diego</div>
+       <div class="marca"><span class="logo">${ICONO.logo}</span> Diego Seguel · Agenda</div>
        <form method="POST" action="/admin/salir"><button type="submit">Cerrar sesión</button></form>
      </header>
      <main>
@@ -513,7 +562,7 @@ function paginaAdmin({ pestana, titulo, subtitulo, cuerpo }) {
 // ---------- Servicios ----------
 
 const CATEGORIA_TEXTO = { masajes: "Masaje", terapias: "Terapia complementaria" };
-const VALORES_NUEVOS = { nombre: "", categoria: "masajes", duracion: "45", precio: "", orden: "0", descripcion: "" };
+const VALORES_NUEVOS = { nombre: "", categoria: "masajes", duracion: "45", precio: "", orden: "0", descripcion: "", icono: "" };
 
 function valoresDesde(s) {
   return {
@@ -523,6 +572,7 @@ function valoresDesde(s) {
     precio: s.precio === null ? "" : String(s.precio),
     orden: String(s.orden),
     descripcion: s.descripcion,
+    icono: s.icono ?? "",
   };
 }
 
@@ -568,7 +618,7 @@ function paginaListaServicios(servicios) {
   });
 }
 
-function paginaFormServicio({ id = null, valores, errores = [] }) {
+function paginaFormServicio({ id = null, valores, errores = [], ocupados = {} }) {
   const v = valores;
   const opcionesCategoria = CATEGORIAS
     .map((c) => `<option value="${c}" ${v.categoria === c ? "selected" : ""}>${escapeHtml(CATEGORIA_TEXTO[c])}</option>`)
@@ -597,9 +647,20 @@ function paginaFormServicio({ id = null, valores, errores = [] }) {
           <label class="campo-form">Precio en pesos (vacío = Por definir)
             <input type="number" name="precio" min="0" step="1" value="${escapeHtml(v.precio)}">
           </label>
-          <label class="campo-form">Orden en el sitio
-            <input type="number" name="orden" min="0" max="999" value="${escapeHtml(v.orden)}">
-          </label>
+          <fieldset class="campo-form ancho iconos-fieldset">
+            <legend>Ícono del servicio</legend>
+            <div class="iconos-grilla">
+              ${ICONOS.map((i) => {
+                const enUso = ocupados[i.clave] !== undefined && v.icono !== i.clave;
+                const etiqueta = enUso ? `En uso: ${escapeHtml(ocupados[i.clave])}` : escapeHtml(i.nombre);
+                return `<label class="icono-opcion${enUso ? " ocupado" : ""}" title="${escapeHtml(i.nombre)}">
+                <input type="radio" name="icono" value="${i.clave}" required ${v.icono === i.clave ? "checked" : ""} ${enUso ? "disabled" : ""}>
+                <span class="icono-caja">${svgIcono(i.clave)}</span>
+                <span>${etiqueta}</span>
+              </label>`;
+              }).join("")}
+            </div>
+          </fieldset>
           <label class="campo-form ancho">Descripción
             <textarea name="descripcion" rows="5" maxlength="1000">${escapeHtml(v.descripcion)}</textarea>
           </label>
@@ -688,11 +749,11 @@ export async function rutaAdmin(request, env, url) {
 
     if (url.searchParams.get("tab") === "servicios") {
       const accion = url.searchParams.get("accion");
-      if (accion === "nuevo") return respuestaHtml(paginaFormServicio({ valores: VALORES_NUEVOS }));
+      if (accion === "nuevo") return respuestaHtml(paginaFormServicio({ valores: VALORES_NUEVOS, ocupados: await iconosOcupados(env) }));
       if (accion === "editar") {
         const servicio = await obtenerServicio(env, Number(url.searchParams.get("id")));
         if (!servicio) return redirigir("/admin?tab=servicios");
-        return respuestaHtml(paginaFormServicio({ id: servicio.id, valores: valoresDesde(servicio) }));
+        return respuestaHtml(paginaFormServicio({ id: servicio.id, valores: valoresDesde(servicio), ocupados: await iconosOcupados(env, servicio.id) }));
       }
       return respuestaHtml(paginaListaServicios(await listarServicios(env)));
     }
@@ -724,15 +785,23 @@ export async function rutaAdmin(request, env, url) {
       duracion: String(form.get("duracion") ?? ""),
       precio: String(form.get("precio") ?? ""),
       orden: String(form.get("orden") ?? ""),
+      icono: String(form.get("icono") ?? ""),
       descripcion: String(form.get("descripcion") ?? ""),
     };
     const { ok, errores, datos } = validarServicio(valores);
-    if (!ok) return respuestaHtml(paginaFormServicio({ id, valores, errores }), 400);
+    if (!ok) return respuestaHtml(paginaFormServicio({ id, valores, errores, ocupados: await iconosOcupados(env, id) }), 400);
+    if (datos.icono && (await iconosOcupados(env, id))[datos.icono] !== undefined) {
+      const nombreUso = (await iconosOcupados(env, id))[datos.icono];
+      return respuestaHtml(paginaFormServicio({ id, valores, errores: [`Ese ícono ya lo usa «${nombreUso}». Elige otro.`], ocupados: await iconosOcupados(env, id) }), 400);
+    }
     try {
       await guardarServicio(env, id, datos);
     } catch (err) {
       if (String(err?.message) === "NOMBRE_REPETIDO") {
-        return respuestaHtml(paginaFormServicio({ id, valores, errores: ["Ya existe un servicio con ese nombre."] }), 400);
+        return respuestaHtml(paginaFormServicio({ id, valores, errores: ["Ya existe un servicio con ese nombre."], ocupados: await iconosOcupados(env, id) }), 400);
+      }
+      if (String(err?.message) === "ICONO_EN_USO") {
+        return respuestaHtml(paginaFormServicio({ id, valores, errores: ["Ese ícono ya lo usa otro servicio. Elige otro."], ocupados: await iconosOcupados(env, id) }), 400);
       }
       throw err;
     }

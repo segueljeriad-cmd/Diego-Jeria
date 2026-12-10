@@ -32,12 +32,34 @@ function fechaLegible(fechaISO) {
   });
 }
 
+// Fecha corta para el aviso: "jueves, 17 de diciembre"
+function fechaSinAnio(fechaISO) {
+  return new Date(`${fechaISO}T12:00:00`).toLocaleDateString("es-CL", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).replace(",", "");
+}
+
 // Aviso reutilizable: título, texto y botones de cerrar (X y "Cerrar").
-function mostrarAviso(titulo, texto) {
+function mostrarAviso(titulo, parrafos, destacado) {
   const aviso = document.getElementById("modalAviso");
   if (!aviso) return;
   document.getElementById("tituloAviso").textContent = titulo;
-  document.getElementById("textoAviso").textContent = texto;
+  const contenedor = document.getElementById("textoAviso");
+  const nodos = [];
+  if (destacado) {
+    const caja = document.createElement("div");
+    caja.className = "aviso-destacado";
+    caja.textContent = destacado;
+    nodos.push(caja);
+  }
+  for (const texto of [parrafos].flat()) {
+    const p = document.createElement("p");
+    p.textContent = texto;
+    nodos.push(p);
+  }
+  contenedor.replaceChildren(...nodos);
   aviso.querySelectorAll("[data-cerrar-aviso]").forEach((b) => {
     b.onclick = () => aviso.close();
   });
@@ -47,6 +69,33 @@ function mostrarAviso(titulo, texto) {
 document.addEventListener("DOMContentLoaded", () => {
   const modal = document.getElementById("modalReserva");
   const form = document.getElementById("formReserva");
+
+  // Nombre: solo letras y espacios, en mayúsculas, máximo 30 caracteres.
+  const inputNombre = form.querySelector("input[name=nombre]");
+  // Formato fijo: primera letra de cada palabra en mayúscula, el resto en minúscula.
+  function formatearNombreCampo() {
+    inputNombre.value = inputNombre.value
+      .trim()
+      .replace(/\s+/g, " ")
+      .toLocaleLowerCase("es-CL")
+      .replace(/(^|\s)(\S)/gu, (_, espacio, letra) => espacio + letra.toLocaleUpperCase("es-CL"));
+  }
+  inputNombre.addEventListener("blur", formatearNombreCampo);
+
+  inputNombre.addEventListener("input", () => {
+    const pos = inputNombre.selectionStart;
+    const antes = inputNombre.value.length;
+    // Mientras escribe: solo letras y espacios, con la primera letra de cada palabra en mayúscula.
+    // No se quitan espacios aquí para no borrar el espacio que el cliente acaba de escribir.
+    const limpio = inputNombre.value
+      .replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g, "")
+      .slice(0, 30)
+      .toLocaleLowerCase("es-CL")
+      .replace(/(^|\s)(\S)/gu, (_, espacio, letra) => espacio + letra.toLocaleUpperCase("es-CL"));
+    inputNombre.value = limpio;
+    const quitados = antes - limpio.length;
+    inputNombre.setSelectionRange(Math.max(0, pos - quitados), Math.max(0, pos - quitados));
+  });
   if (!modal || !form) return;
 
   const inputFecha = document.getElementById("fecha");
@@ -181,6 +230,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   form.addEventListener("submit", async (e) => {
+    formatearNombreCampo();
     e.preventDefault();
     mostrarMensaje("");
 
@@ -214,7 +264,11 @@ document.addEventListener("DOMContentLoaded", () => {
         mostrarMensaje("");
         mostrarAviso(
           "¡Reserva confirmada!",
-          `Tu sesión quedó reservada para el ${fechaLegible(datos.fecha)} a las ${datos.hora}. Te enviamos un correo con los detalles. Te pedimos llegar unos 15 minutos antes de tu hora, así podemos comenzar con tranquilidad.`
+          [
+            "Te recomendamos llegar 15 minutos antes para comenzar con calma.",
+            "Ya enviamos todos los detalles y la ubicación a tu correo.",
+          ],
+          `Te esperamos el ${fechaSinAnio(datos.fecha)} a las ${datos.hora} hrs.`
         );
         form.reset();
         inputFecha.value = "";

@@ -183,15 +183,15 @@
         </label>
 
         <div class="campo">
-          <span class="campo-titulo">Horario</span>
+          <span class="campo-titulo">Horarios disponibles</span>
           <div class="horas" id="horas" aria-live="polite">
             <p class="ayuda">Elige una fecha para ver los horarios.</p>
           </div>
         </div>
 
         <label class="campo">
-          Nombre
-          <input type="text" name="nombre" required minlength="2" maxlength="100" autocomplete="name">
+          Nombre y apellido
+          <input type="text" name="nombre" required minlength="2" maxlength="30" autocomplete="name" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*" title="Solo letras y espacios">
         </label>
 
         <div class="campo">
@@ -204,7 +204,7 @@
 
         <label class="campo">
           Correo electrónico
-          <input type="email" name="email" required maxlength="254" placeholder="tu@correo.com" autocomplete="email">
+          <input type="email" name="email" required maxlength="254" placeholder="tu@correo.com" autocomplete="email" pattern="[A-Za-z0-9][A-Za-z0-9_%+\-]*(\.[A-Za-z0-9_%+\-]+)*@[A-Za-z0-9]([A-Za-z0-9\-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9\-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}" title="Escribe un correo válido, por ejemplo tu@correo.com">
           <span class="ayuda">Te enviaremos un recordatorio el día anterior a tu sesión.</span>
         </label>
 
@@ -226,8 +226,8 @@
   <dialog id="modalAviso" class="modal-aviso" aria-labelledby="tituloAviso" aria-describedby="textoAviso">
     <button type="button" class="modal-aviso-x" data-cerrar-aviso aria-label="Cerrar">×</button>
     <h2 id="tituloAviso"></h2>
-    <p id="textoAviso"></p>
-    <button type="button" class="btn btn-primary modal-aviso-cerrar" data-cerrar-aviso>Cerrar</button>
+    <div id="textoAviso"></div>
+    <button type="button" class="btn btn-primary modal-aviso-cerrar" data-cerrar-aviso>Entendido</button>
   </dialog>
 
   <!-- VENTANA DE SERVICIO (se abre al presionar una tarjeta de servicio) -->

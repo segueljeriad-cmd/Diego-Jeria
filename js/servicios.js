@@ -5,31 +5,6 @@ const API_SERVICIOS = "https://diego-agenda-api.diego-masajes.workers.dev/servic
 
 const CATEGORIA_TITULO = { masajes: "Masajes", terapias: "Terapias complementarias" };
 const CATEGORIA_ETIQUETA = { masajes: "Masaje", terapias: "Terapia complementaria" };
-// Íconos de línea (estilo Lucide) para cada servicio. Se eligen por el nombre del servicio;
-// si el nombre no coincide con ninguno, se usa un ícono de su categoría.
-const SVG_TRAZOS = {
-  mano: `<path d="M18 11V6a2 2 0 0 0-4 0v5"/><path d="M14 10V4a2 2 0 0 0-4 0v7"/><path d="M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-6-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>`,
-  hoja: `<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>`,
-  llama: `<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>`,
-  regla: `<path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/>`,
-  gota: `<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>`,
-  destello: `<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0l1.58 6.14a2 2 0 0 0 1.44 1.44l6.14 1.58a.5.5 0 0 1 0 .96l-6.14 1.58a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0z"/>`,
-  luna: `<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>`,
-  flor: `<circle cx="12" cy="12" r="2.2"/><circle cx="12" cy="7" r="2.8"/><circle cx="12" cy="17" r="2.8"/><circle cx="7" cy="12" r="2.8"/><circle cx="17" cy="12" r="2.8"/>`,
-};
-const ICONO_CATEGORIA = { masajes: "hoja", terapias: "destello" };
-
-function iconoDeServicio(s) {
-  const nombre = s.nombre.toLowerCase();
-  const claves = [
-    ["descontract", "mano"], ["relaj", "hoja"], ["piedras", "llama"], ["reductivo", "regla"],
-    ["drenaje", "gota"], ["reiki", "destello"], ["tameana", "luna"], ["chakra", "flor"],
-  ];
-  const coincide = claves.find(([texto]) => nombre.includes(texto));
-  const clave = coincide ? coincide[1] : ICONO_CATEGORIA[s.categoria] ?? "destello";
-  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG_TRAZOS[clave]}</svg>`;
-}
-
 const grid = document.getElementById("servicesGrid");
 const selectServicio = document.querySelector("select[name='servicio']");
 
@@ -53,7 +28,8 @@ function crearTarjeta(s) {
 
   const icono = crearElemento("span", "service-icon");
   icono.setAttribute("aria-hidden", "true");
-  icono.innerHTML = iconoDeServicio(s);
+  // El SVG viene de la API (worker/src/iconos.js); solo contiene trazos fijos.
+  icono.innerHTML = s.iconoSvg || "";
 
   tarjeta.append(
     icono,

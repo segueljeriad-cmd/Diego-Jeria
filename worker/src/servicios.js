@@ -1,3 +1,5 @@
+import { esIconoValido, svgIcono } from "./iconos.js";
+
 // Servicios de la agenda: los guarda la base de datos y los usan el sitio (lista pública)
 // y el panel de administración (agregar, modificar y eliminar).
 
@@ -16,6 +18,7 @@ export function validarServicio(entrada) {
   const precioTexto = String(entrada?.precio ?? "").trim();
   const duracionTexto = String(entrada?.duracion ?? "").trim();
   const ordenTexto = String(entrada?.orden ?? "").trim();
+  const icono = String(entrada?.icono ?? "").trim();
 
   if (nombre.length < 2 || nombre.length > LIMITE_NOMBRE) errores.push("El nombre debe tener entre 2 y 80 caracteres.");
   if (!CATEGORIAS.includes(categoria)) errores.push("Elige una categoría válida.");
@@ -38,23 +41,28 @@ export function validarServicio(entrada) {
     else orden = Number(ordenTexto);
   }
 
+  if (!esIconoValido(icono)) errores.push("Elige un ícono de la lista.");
+
   return {
     ok: errores.length === 0,
     errores,
-    datos: { nombre, categoria, descripcion, precio, duracion, orden },
+    datos: { nombre, categoria, descripcion, precio, duracion, orden, icono },
   };
 }
 
 export async function listarServicios(env) {
   const { results } = await env.DB
-    .prepare("SELECT id, nombre, categoria, descripcion, precio, duracion_minutos, orden FROM servicios ORDER BY categoria, orden, nombre")
+    .prepare("SELECT id, nombre, categoria, descripcion, precio, duracion_minutos, orden, icono FROM servicios")
     .all();
-  return results;
+  // Orden alfabético (con tildes y ñ) dentro de cada categoría.
+  return results.sort(
+    (x, y) => x.categoria.localeCompare(y.categoria, "es") || x.nombre.localeCompare(y.nombre, "es", { sensitivity: "base" })
+  );
 }
 
 export async function obtenerServicio(env, id) {
   return await env.DB
-    .prepare("SELECT id, nombre, categoria, descripcion, precio, duracion_minutos, orden FROM servicios WHERE id = ?")
+    .prepare("SELECT id, nombre, categoria, descripcion, precio, duracion_minutos, orden, icono FROM servicios WHERE id = ?")
     .bind(id)
     .first();
 }
@@ -68,22 +76,37 @@ export async function duracionDeServicio(env, nombre) {
   return fila ? fila.duracion_minutos : null;
 }
 
+// Íconos ya usados por otros servicios: { clave: nombre del servicio }. Se excluye el servicio indicado.
+export async function iconosOcupados(env, idExcluir = null) {
+  const { results } = await env.DB
+    .prepare("SELECT id, nombre, icono FROM servicios WHERE icono IS NOT NULL")
+    .all();
+  const ocupados = {};
+  for (const fila of results) {
+    if (idExcluir !== null && Number(fila.id) === Number(idExcluir)) continue;
+    ocupados[fila.icono] = fila.nombre;
+  }
+  return ocupados;
+}
+
 // Crea o actualiza un servicio. Lanza "NOMBRE_REPETIDO" si el nombre ya existe.
 export async function guardarServicio(env, id, datos) {
   try {
     if (id) {
       await env.DB
-        .prepare("UPDATE servicios SET nombre = ?, categoria = ?, descripcion = ?, precio = ?, duracion_minutos = ?, orden = ? WHERE id = ?")
-        .bind(datos.nombre, datos.categoria, datos.descripcion, datos.precio, datos.duracion, datos.orden, id)
+        .prepare("UPDATE servicios SET nombre = ?, categoria = ?, descripcion = ?, precio = ?, duracion_minutos = ?, orden = ?, icono = ? WHERE id = ?")
+        .bind(datos.nombre, datos.categoria, datos.descripcion, datos.precio, datos.duracion, datos.orden, datos.icono, id)
         .run();
     } else {
       await env.DB
-        .prepare("INSERT INTO servicios (nombre, categoria, descripcion, precio, duracion_minutos, orden) VALUES (?, ?, ?, ?, ?, ?)")
-        .bind(datos.nombre, datos.categoria, datos.descripcion, datos.precio, datos.duracion, datos.orden)
+        .prepare("INSERT INTO servicios (nombre, categoria, descripcion, precio, duracion_minutos, orden, icono) VALUES (?, ?, ?, ?, ?, ?, ?)")
+        .bind(datos.nombre, datos.categoria, datos.descripcion, datos.precio, datos.duracion, datos.orden, datos.icono)
         .run();
     }
   } catch (err) {
-    if (String(err?.message ?? err).includes("UNIQUE")) throw new Error("NOMBRE_REPETIDO");
+    const mensaje = String(err?.message ?? err);
+    if (mensaje.includes("idx_servicios_icono")) throw new Error("ICONO_EN_USO");
+    if (mensaje.includes("UNIQUE")) throw new Error("NOMBRE_REPETIDO");
     throw err;
   }
 }
