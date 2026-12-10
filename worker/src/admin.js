@@ -125,56 +125,56 @@ const ICONO = {
 const ESTILOS = `
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #fbf8f4; color: #2d2a32; }
-  header { background: #1f1b26; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f7f9f3; color: #33362b; }
+  header { background: #2f3322; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .marca { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 16px; }
-  .logo { width: 28px; height: 28px; border-radius: 8px; background: #7c5cbf; display: grid; place-items: center; }
-  header button { background: #fff; color: #1f1b26; border: none; border-radius: 999px; padding: 9px 18px; font: inherit; font-weight: bold; cursor: pointer; }
+  .logo { width: 28px; height: 28px; border-radius: 8px; background: #8a9233; display: grid; place-items: center; }
+  header button { background: #fff; color: #2f3322; border: none; border-radius: 999px; padding: 9px 18px; font: inherit; font-weight: bold; cursor: pointer; }
   main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 40px; }
   h1.titulo { margin: 0; font-size: 22px; }
-  .subtitulo { margin: 4px 0 18px; color: #6b6672; font-size: 13px; }
+  .subtitulo { margin: 4px 0 18px; color: #6b7060; font-size: 13px; }
 
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
-  .stat { background: #fff; border-radius: 14px; padding: 14px 16px; box-shadow: 0 4px 14px rgba(45,42,50,.06); }
-  .stat-titulo { font-size: 12px; color: #6b6672; }
+  .stat { background: #fff; border-radius: 14px; padding: 14px 16px; box-shadow: 0 4px 14px rgba(51,54,43,.06); }
+  .stat-titulo { font-size: 12px; color: #6b7060; }
   .stat-valor { font-size: 26px; font-weight: bold; margin: 2px 0; }
-  .stat-detalle { font-size: 12px; color: #6b6672; }
+  .stat-detalle { font-size: 12px; color: #6b7060; }
 
   .barra { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
-  .segmento { display: inline-flex; background: #efe9f5; border-radius: 999px; padding: 4px; }
-  .segmento a { padding: 8px 16px; border-radius: 999px; text-decoration: none; color: #2d2a32; font-size: 14px; font-weight: bold; }
-  .segmento a.activo { background: #1f1b26; color: #fff; }
+  .segmento { display: inline-flex; background: #eef1e6; border-radius: 999px; padding: 4px; }
+  .segmento a { padding: 8px 16px; border-radius: 999px; text-decoration: none; color: #33362b; font-size: 14px; font-weight: bold; }
+  .segmento a.activo { background: #2f3322; color: #fff; }
   .semana { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; font-weight: bold; }
-  .btn-circulo { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #e4dcef; background: #fff; display: grid; place-items: center; color: #2d2a32; text-decoration: none; }
-  .btn-hoy { padding: 7px 14px; border-radius: 999px; border: 1.5px solid #e4dcef; background: #fff; color: #2d2a32; text-decoration: none; font-size: 13px; font-weight: bold; }
-  .buscador { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 8px; border: 1.5px solid #e4dcef; border-radius: 999px; padding: 0 14px; background: #fff; color: #6b6672; }
-  .buscador input { border: none; outline: none; flex: 1; min-width: 0; padding: 9px 0; font: inherit; background: transparent; color: #2d2a32; }
-  .filtro { padding: 9px 14px; border-radius: 999px; border: 1.5px solid #e4dcef; font: inherit; background: #fff; color: #2d2a32; }
+  .btn-circulo { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid #e3e7dd; background: #fff; display: grid; place-items: center; color: #33362b; text-decoration: none; }
+  .btn-hoy { padding: 7px 14px; border-radius: 999px; border: 1.5px solid #e3e7dd; background: #fff; color: #33362b; text-decoration: none; font-size: 13px; font-weight: bold; }
+  .buscador { flex: 1; min-width: 220px; display: flex; align-items: center; gap: 8px; border: 1.5px solid #e3e7dd; border-radius: 999px; padding: 0 14px; background: #fff; color: #6b7060; }
+  .buscador input { border: none; outline: none; flex: 1; min-width: 0; padding: 9px 0; font: inherit; background: transparent; color: #33362b; }
+  .filtro { padding: 9px 14px; border-radius: 999px; border: 1.5px solid #e3e7dd; font: inherit; background: #fff; color: #33362b; }
 
-  .card { background: #fff; border-radius: 16px; box-shadow: 0 6px 20px rgba(45,42,50,.08); overflow: hidden; }
+  .card { background: #fff; border-radius: 16px; box-shadow: 0 6px 20px rgba(51,54,43,.08); overflow: hidden; }
   .scroll { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  th { text-align: left; color: #6b6672; font-weight: normal; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; padding: 14px 12px; border-bottom: 1px solid #efe9f5; }
-  td { padding: 12px; border-bottom: 1px solid #f3eff7; vertical-align: middle; }
-  tr.dia-titulo td { background: #f6f3fb; font-weight: bold; font-size: 13px; padding: 10px 12px; }
+  th { text-align: left; color: #6b7060; font-weight: normal; font-size: 11px; letter-spacing: .05em; text-transform: uppercase; padding: 14px 12px; border-bottom: 1px solid #eef1e6; }
+  td { padding: 12px; border-bottom: 1px solid #f2f4ec; vertical-align: middle; }
+  tr.dia-titulo td { background: #f5f7f0; font-weight: bold; font-size: 13px; padding: 10px 12px; }
   .hora { font-weight: bold; font-size: 15px; }
   .cliente { font-weight: bold; }
-  .subtexto { color: #6b6672; font-size: 12px; margin-top: 2px; }
-  .chip-servicio { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #efe9f5; font-size: 12px; font-weight: bold; }
+  .subtexto { color: #6b7060; font-size: 12px; margin-top: 2px; }
+  .chip-servicio { display: inline-block; padding: 4px 10px; border-radius: 999px; background: #eef1e6; font-size: 12px; font-weight: bold; }
   .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; white-space: nowrap; }
-  .chip-pendiente { background: #f3edfa; color: #5e3fa3; }
+  .chip-pendiente { background: #f2f4ec; color: #4e6117; }
   .chip-enviado { background: #e6f6ee; color: #2f8f5b; }
   .acciones { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
   .acciones form { margin: 0; }
-  .btn-icono { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #e4dcef; background: #fff; display: grid; place-items: center; color: #2d2a32; text-decoration: none; }
-  .btn-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid #e4dcef; background: #fff; color: #2d2a32; font: inherit; font-size: 13px; font-weight: bold; cursor: pointer; text-decoration: none; }
+  .btn-icono { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #e3e7dd; background: #fff; display: grid; place-items: center; color: #33362b; text-decoration: none; }
+  .btn-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid #e3e7dd; background: #fff; color: #33362b; font: inherit; font-size: 13px; font-weight: bold; cursor: pointer; text-decoration: none; }
   .btn-pill:disabled { opacity: .45; cursor: not-allowed; }
   .btn-peligro { background: #c0392b; border-color: #c0392b; color: #fff; }
-  .vacio { color: #6b6672; padding: 24px; margin: 0; }
+  .vacio { color: #6b7060; padding: 24px; margin: 0; }
 
   .lista-tarjetas { display: none; padding: 4px 14px 14px; }
-  .dia-cabecera { margin: 16px 0 8px; font-size: 14px; color: #5e3fa3; }
-  .tarjeta { border-top: 1px solid #efe9f5; padding: 14px 0; }
+  .dia-cabecera { margin: 16px 0 8px; font-size: 14px; color: #4e6117; }
+  .tarjeta { border-top: 1px solid #eef1e6; padding: 14px 0; }
   .tarjeta-cabecera { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .tarjeta-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
@@ -188,22 +188,22 @@ const ESTILOS = `
   }
 
   .pestanas { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
-  .pestanas a { padding: 9px 18px; border-radius: 999px; text-decoration: none; color: #2d2a32; font-weight: bold; font-size: 14px; background: #efe9f5; }
-  .pestanas a.activo { background: #1f1b26; color: #fff; }
-  .btn-primario-admin { background: #7c5cbf; color: #fff; border-color: #7c5cbf; }
+  .pestanas a { padding: 9px 18px; border-radius: 999px; text-decoration: none; color: #33362b; font-weight: bold; font-size: 14px; background: #eef1e6; }
+  .pestanas a.activo { background: #2f3322; color: #fff; }
+  .btn-primario-admin { background: #8a9233; color: #fff; border-color: #8a9233; }
   .form-servicio { padding: 22px; }
   .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .campo-form { display: grid; gap: 6px; font-size: 13px; color: #6b6672; }
-  .campo-form input, .campo-form select, .campo-form textarea { padding: 10px 12px; border-radius: 10px; border: 1.5px solid #e4dcef; font: inherit; color: #2d2a32; background: #fff; }
+  .campo-form { display: grid; gap: 6px; font-size: 13px; color: #6b7060; }
+  .campo-form input, .campo-form select, .campo-form textarea { padding: 10px 12px; border-radius: 10px; border: 1.5px solid #e3e7dd; font: inherit; color: #33362b; background: #fff; }
   .campo-form.ancho { grid-column: 1 / -1; }
   .acciones-form { grid-column: 1 / -1; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
   .errores { background: #fdecea; color: #c0392b; border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-weight: bold; font-size: 14px; }
   .errores p { margin: 4px 0; }
   @media (max-width: 720px) { .form-grid { grid-template-columns: 1fr; } }
-  .confirmar { border: none; border-radius: 18px; padding: 24px; max-width: 360px; width: calc(100% - 40px); box-shadow: 0 20px 50px rgba(0,0,0,.25); color: #2d2a32; font-family: Arial, Helvetica, sans-serif; }
-  .confirmar::backdrop { background: rgba(31,27,38,.55); }
+  .confirmar { border: none; border-radius: 18px; padding: 24px; max-width: 360px; width: calc(100% - 40px); box-shadow: 0 20px 50px rgba(0,0,0,.25); color: #33362b; font-family: Arial, Helvetica, sans-serif; }
+  .confirmar::backdrop { background: rgba(47,51,34,.55); }
   .confirmar h2 { margin: 0 0 10px; font-size: 19px; }
-  .confirmar p { margin: 0 0 20px; color: #6b6672; line-height: 1.5; }
+  .confirmar p { margin: 0 0 20px; color: #6b7060; line-height: 1.5; }
   .confirmar .acciones { justify-content: flex-end; }
   .confirmar button { padding: 11px 18px; border: none; border-radius: 999px; font: inherit; font-weight: bold; cursor: pointer; }
 `;
@@ -243,8 +243,8 @@ function paginaLogin(error = "") {
          <h1 class="titulo" style="margin:0 0 16px">Administración</h1>
          <form method="POST" action="/admin/login" style="display:grid;gap:12px">
            <input type="password" name="clave" placeholder="Clave de acceso" required autofocus
-             style="padding:10px 12px;border-radius:10px;border:1.5px solid #e4dcef;font:inherit">
-           <button type="submit" style="padding:10px 16px;border:none;border-radius:999px;background:#7c5cbf;color:#fff;font:inherit;font-weight:bold;cursor:pointer">Entrar</button>
+             style="padding:10px 12px;border-radius:10px;border:1.5px solid #e3e7dd;font:inherit">
+           <button type="submit" style="padding:10px 16px;border:none;border-radius:999px;background:#8a9233;color:#fff;font:inherit;font-weight:bold;cursor:pointer">Entrar</button>
            ${error ? `<p style="color:#c0392b;font-weight:bold;margin:0">${escapeHtml(error)}</p>` : ""}
          </form>
        </div>
@@ -305,7 +305,7 @@ function filaReserva(r, volver) {
     <td class="hora">${escapeHtml(r.hora)}</td>
     <td><div class="cliente">${escapeHtml(r.nombre)}</div><div class="subtexto">${escapeHtml(r.telefono)}</div></td>
     <td><span class="chip-servicio">${escapeHtml(r.servicio)}</span></td>
-    <td class="subtexto" style="font-size:13px;color:#2d2a32">${escapeHtml(r.email ?? "—")}</td>
+    <td class="subtexto" style="font-size:13px;color:#33362b">${escapeHtml(r.email ?? "—")}</td>
     <td>${chipRecordatorio(r.recordatorio_enviado)}</td>
     <td><div class="acciones">
       <a class="btn-icono" href="${enlaceWhatsApp(r.telefono)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">${ICONO.whatsapp}</a>
@@ -460,7 +460,7 @@ function paginaAdmin({ pestana, titulo, subtitulo, cuerpo }) {
          <h2 id="tituloConfirmar">¿Estás seguro de continuar?</h2>
          <p id="textoConfirmar"></p>
          <div class="acciones">
-           <button type="submit" value="cancelar" style="background:#efe9f5;color:#2d2a32">Cancelar</button>
+           <button type="submit" value="cancelar" style="background:#eef1e6;color:#33362b">Cancelar</button>
            <button type="submit" value="aceptar" id="botonAceptar" style="background:#c0392b;color:#ffffff">Aceptar</button>
          </div>
        </form>
