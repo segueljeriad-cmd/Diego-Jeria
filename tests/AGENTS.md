@@ -1,20 +1,26 @@
 Define las reglas globales del proyecto, el stack y los límites del agente. No debe exceder de 30 a 40 líneas.
-# AGENTS.md [Nombre del Proyecto]
-[Descripción es una web de un terapeuta y masajista , para hombres y mujeros y su objetivo principal es lograr agendamieto y vender sus servicios.]
+# AGENTS.md Diego Seguel · Masajes y terapias complementarias
+Sitio de Diego Seguel, masoterapeuta y terapeuta complementario, para hombres y mujeres. Objetivo principal: que las personas agenden una hora y conozcan y compren sus servicios.
 
 ## Stack y estructura
-Javascript, CSS, HTML
+- Sitio público: HTML, CSS y JavaScript sin frameworks ni dependencias (GitHub Pages, rama `main`).
+- API y panel `/admin`: Cloudflare Workers (`worker/src/`), base de datos Cloudflare D1, correos con Resend.
+- Calendario: Google Apps Script (`worker/apps-script/calendario.gs`).
+- Detalle en README.md (estructura, comandos y despliegue).
 
 ## Comandos
-Tests: node --test
+- Sitio local: `npm run dev` (http://localhost:8000).
+- Pruebas: `npm test` (equivale a `node --test "worker/test/*.test.js"`).
+- Despliegue del Worker: `npx wrangler deploy` desde `worker/`.
 
 ## Convenciones
-- Idioma: código en inglés; interfaz y documentación en español.
+- Idioma: código en inglés; interfaz, textos del sitio, correos y documentación en español.
 - Código simple, nombres descriptivos.
+- Los colores del proyecto están definidos como variables en `css/styles.css` (`:root`).
 
 ## Reglas
 - Lee docs/constitution.md y la spec activa (specs/NNN-*/) antes de tocar código.
-- Respeta la compatibilidad de datos hacia atrás.
+- Respeta la compatibilidad de datos hacia atrás: las reservas existentes no se modifican.
 
 ## Forma de trabajar
 - Haz solo lo que se pide: no agregues funcionalidades fuera de spec.
@@ -23,11 +29,8 @@ Tests: node --test
 
 ## Límites
 - Siempre: respetar la constitución, la spec activa y actualizar MEMORY.md al terminar cada tarea.
-- Pregunta antes: crear archivos nuevos o cambiar formatos de datos.
-- Nunca: añadir dependencias, frameworks o modificar código sin una spec aprobada.
+- Pregunta antes: crear archivos nuevos o cambiar formatos de datos o esquemas de la base de datos.
+- Nunca: añadir dependencias, frameworks o modificar código sin una spec aprobada. Nunca escribir claves o secretos en el código ni en el chat.
 
 ## Verificación
-No hay tests automáticos ciegos. Después de cada cambio, verifica con node --test y el MCP de Chrome DevTools (consola y vista móvil a 375 px).
-
-
-
+Después de cada cambio, ejecuta `npm test`. Para cambios visuales, revisa el sitio en escritorio y en móvil (375 px).
