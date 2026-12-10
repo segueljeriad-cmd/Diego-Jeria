@@ -6,7 +6,7 @@ import { enlaceAnular } from "./anular.js";
 import { borrarEventoCalendario } from "./calendario.js";
 import { ICONOS, svgIcono } from "./iconos.js";
 import { formatearNombre } from "./validar.js";
-import { LOGO_CLARO_PNG } from "./logo.js";
+import { LOGO_CLARO_PNG, FAVICON_SVG } from "./logo.js";
 import {
   CATEGORIAS,
   validarServicio,
@@ -241,6 +241,7 @@ function pagina(titulo, cuerpo) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>${escapeHtml(titulo)}</title>
+  <link rel="icon" type="image/svg+xml" href="${FAVICON_SVG}">
   <style>${ESTILOS}</style>
 </head>
 <body>${cuerpo}</body>
