@@ -20,7 +20,7 @@ function pagina(titulo, cuerpo) {
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(titulo)}</title>
 </head>
-<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#f7f9f3;font-family:Arial,Helvetica,sans-serif;color:#33362b">
+<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#f7f9f3;font-family:Arial,Helvetica,sans-serif;color:#1f2421">
   <main style="background:#ffffff;max-width:460px;width:100%;padding:32px;border-radius:18px;box-shadow:0 12px 32px rgba(51,54,43,0.12)">
     ${cuerpo}
   </main>
@@ -32,7 +32,7 @@ export function paginaConfirmar(reserva, token) {
   return pagina(
     "Anular hora",
     `<h1 style="margin:0 0 12px;font-size:22px">¿Anular tu hora?</h1>
-     <p style="margin:0 0 20px;color:#6b7060;line-height:1.6">Servicio: <strong>${escapeHtml(reserva.servicio)}</strong><br>
+     <p style="margin:0 0 20px;color:#626661;line-height:1.6">Servicio: <strong>${escapeHtml(reserva.servicio)}</strong><br>
      Fecha: <strong>${escapeHtml(formatearFecha(reserva.fecha))}</strong><br>
      Hora: <strong>${escapeHtml(reserva.hora)}</strong></p>
      <form method="POST" action="/anular">
@@ -46,7 +46,7 @@ export function paginaAnulada(reserva) {
   return pagina(
     "Hora anulada",
     `<h1 style="margin:0 0 12px;font-size:22px">Tu hora fue anulada</h1>
-     <p style="margin:0;color:#6b7060;line-height:1.6">La hora del ${escapeHtml(formatearFecha(reserva.fecha))} a las ${escapeHtml(reserva.hora)} quedó liberada.
+     <p style="margin:0;color:#626661;line-height:1.6">La hora del ${escapeHtml(formatearFecha(reserva.fecha))} a las ${escapeHtml(reserva.hora)} quedó liberada.
      Si quieres agendar otra, visita nuestra página.</p>`
   );
 }
@@ -55,7 +55,7 @@ export function paginaNoEncontrada() {
   return pagina(
     "Enlace no válido",
     `<h1 style="margin:0 0 12px;font-size:22px">No encontramos esta reserva</h1>
-     <p style="margin:0;color:#6b7060;line-height:1.6">El enlace no es válido o la hora ya fue anulada.
+     <p style="margin:0;color:#626661;line-height:1.6">El enlace no es válido o la hora ya fue anulada.
      Si necesitas ayuda, escríbenos por WhatsApp al +56 9 7917 0914.</p>`
   );
 }
