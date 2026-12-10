@@ -427,14 +427,20 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 .service-icon {
   display: inline-grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 56px;
+  height: 56px;
   border-radius: 16px;
-  background: #fff;
+  background: var(--paleta-verde-oliva-claro);
   color: var(--color-primary);
-  font-size: 1.4rem;
-  box-shadow: var(--shadow-sm);
   margin-bottom: 18px;
+  transition: background var(--transition), color var(--transition), transform var(--transition);
+}
+.service-icon svg { width: 26px; height: 26px; }
+
+.service-card.visible:hover .service-icon {
+  background: var(--paleta-verde-bosque);
+  color: #fff;
+  transform: scale(1.05);
 }
 
 .service-tag {
