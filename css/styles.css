@@ -800,6 +800,14 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 
 @media (max-width: 480px) {
   .footer-grid { grid-template-columns: 1fr; }
-  .services-grid { grid-template-columns: 1fr; }
   .hero-actions .btn { width: 100%; }
+
+  /* Móvil: dos servicios uno al lado del otro */
+  .services-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .service-card { padding: 18px 14px; }
+  .service-icon { width: 44px; height: 44px; border-radius: 13px; margin-bottom: 12px; }
+  .service-icon svg { width: 20px; height: 20px; }
+  .service-tag { font-size: 0.65rem; letter-spacing: 0.08em; }
+  .service-card h3 { font-size: 1.05rem; }
+  .service-duracion { font-size: 0.8rem; }
 }
