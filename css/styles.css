@@ -105,6 +105,10 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   color: #fff;
   box-shadow: 0 10px 24px rgba(200, 100, 70, 0.35);
 }
+.btn-primary:hover {
+  background: var(--paleta-verde-bosque);
+  box-shadow: 0 10px 24px rgba(46, 71, 54, 0.35);
+}
 
 .btn-ghost {
   color: var(--color-primary-dark);
@@ -185,9 +189,13 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   background: var(--color-primary);
   color: #fff;
   font-weight: 600;
-  transition: background var(--transition), transform var(--transition);
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
 }
-.nav-cta:hover { background: var(--color-primary-dark); transform: translateY(-2px); }
+.nav-cta:hover {
+  background: var(--paleta-terracota);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(200, 100, 70, 0.35);
+}
 
 .nav-toggle {
   display: none;
