@@ -45,9 +45,21 @@ export function esFechaFutura(fecha, hora, ahora) {
 }
 
 const LIMITE_TEXTO = 100;
+const LIMITE_NOMBRE = 30;
+const REGEX_NOMBRE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?: [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*$/;
+
+// Solo letras y espacios entre palabras; entre 2 y 30 caracteres.
+export function esNombreValido(nombre) {
+  const limpio = nombre.trim();
+  return limpio.length >= 2 && limpio.length <= LIMITE_NOMBRE && REGEX_NOMBRE.test(limpio);
+}
+
+// Correo: la parte antes de @ no puede empezar ni terminar con punto ni tener dos puntos seguidos;
+// el dominio debe tener etiquetas alfanuméricas y un dominio de nivel superior de 2 letras o más.
+const REGEX_EMAIL = /^[A-Za-z0-9][A-Za-z0-9_%+-]*(?:\.[A-Za-z0-9_%+-]+)*@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)*\.[A-Za-z]{2,}$/;
 
 export function esEmailValido(email) {
-  return typeof email === "string" && email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+  return typeof email === "string" && email.length <= 254 && REGEX_EMAIL.test(email.trim());
 }
 
 export function validarReserva(datos, ahora = new Date()) {
@@ -63,7 +75,7 @@ export function validarReserva(datos, ahora = new Date()) {
     errores.push("La hora ya pasó");
   }
 
-  if (typeof nombre !== "string" || nombre.trim().length < 2 || nombre.length > LIMITE_TEXTO) {
+  if (typeof nombre !== "string" || !esNombreValido(nombre)) {
     errores.push("Nombre inválido");
   }
 
@@ -81,4 +93,13 @@ export function validarReserva(datos, ahora = new Date()) {
   }
 
   return { ok: errores.length === 0, errores };
+}
+
+// Nombre con formato fijo: primera letra de cada palabra en mayúscula, el resto en minúscula.
+export function formatearNombre(nombre) {
+  return String(nombre ?? "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLocaleLowerCase("es-CL")
+    .replace(/(^|\s)(\S)/gu, (_, espacio, letra) => espacio + letra.toLocaleUpperCase("es-CL"));
 }

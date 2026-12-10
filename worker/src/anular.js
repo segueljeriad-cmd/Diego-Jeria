@@ -1,5 +1,5 @@
 // Página de anulación de una reserva, abierta desde el enlace del correo.
-import { escapeHtml, formatearFecha } from "./correos.js";
+import { escapeHtml, formatearFecha, nombreParaCorreo } from "./correos.js";
 
 export function enlaceAnular(env, token) {
   return `${env.PUBLIC_API_URL}/anular?token=${encodeURIComponent(token)}`;
@@ -19,26 +19,53 @@ function pagina(titulo, cuerpo) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(titulo)}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+  <style>
+    .marca-nombre { position: relative; display: inline-block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 40px; font-weight: 500; line-height: 1.1; letter-spacing: 0.5px; }
+    .marca-nombre::after { content: ''; position: absolute; left: 0; bottom: -10px; width: 46px; height: 2px; background: #94b08e; }
+    .btn-mantener:hover { background: #dce4d7 !important; }
+    .btn-anular:hover { background: #a93226 !important; }
+  </style>
 </head>
-<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:#f7f9f3;font-family:Arial,Helvetica,sans-serif;color:#1f2421">
-  <main style="background:#ffffff;max-width:460px;width:100%;padding:32px;border-radius:18px;box-shadow:0 12px 32px rgba(51,54,43,0.12)">
-    ${cuerpo}
-  </main>
+<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:#fafbf8;font-family:Georgia,'Times New Roman',serif;color:#1f2421">
+  <div style="width:100%;max-width:460px;text-align:center">
+    <div style="border-radius:18px;overflow:hidden;box-shadow:0 12px 32px rgba(46,71,54,0.12);text-align:left">
+    <header style="margin:0;background:#2e4736;color:#ffffff;padding:26px 26px 22px">
+      <div class="marca-nombre">Diego Seguel</div>
+      <div style="margin-top:18px;font-size:13px;color:#dce4d7;font-family:Arial,Helvetica,sans-serif">Masoterapia · Terapias complementarias</div>
+    </header>
+    <main style="background:#ffffff;padding:32px;margin:0">
+      ${cuerpo}
+    </main>
+    </div>
+  </div>
 </body>
 </html>`;
+}
+
+// Enlace de WhatsApp con un mensaje ya escrito para reagendar.
+function linkReagendar(reserva) {
+  const texto = `Hola Diego, quiero reagendar mi hora de ${reserva.servicio} del ${formatearFecha(reserva.fecha)} a las ${reserva.hora} hrs.`;
+  return `https://wa.me/56979170914?text=${encodeURIComponent(texto)}`;
 }
 
 export function paginaConfirmar(reserva, token) {
   return pagina(
     "Anular hora",
-    `<h1 style="margin:0 0 12px;font-size:22px">¿Anular tu hora?</h1>
+    `<p style="margin:0 0 14px;font-size:17px;line-height:1.6">Hola <strong>${escapeHtml(nombreParaCorreo(reserva.nombre))}</strong>, ¿estás seguro que quieres anular tu hora? Esta acción liberará tu cupo inmediatamente.</p>
      <p style="margin:0 0 20px;color:#626661;line-height:1.6">Servicio: <strong>${escapeHtml(reserva.servicio)}</strong><br>
      Fecha: <strong>${escapeHtml(formatearFecha(reserva.fecha))}</strong><br>
-     Hora: <strong>${escapeHtml(reserva.hora)}</strong></p>
-     <form method="POST" action="/anular">
-       <input type="hidden" name="token" value="${escapeHtml(token)}">
-       <button type="submit" style="width:100%;padding:14px;border:none;border-radius:999px;background:#c0392b;color:#ffffff;font-weight:bold;font-size:15px;cursor:pointer">Sí, anular mi hora</button>
-     </form>`
+     Hora: <strong>${escapeHtml(reserva.hora)} hrs</strong></p>
+     <div style="display:flex;gap:12px">
+       <a href="/mantener" class="btn-mantener" style="flex:1;display:block;box-sizing:border-box;text-align:center;text-decoration:none;white-space:nowrap;padding:14px 10px;border:1.5px solid #2e4736;border-radius:999px;background:#ffffff;color:#2e4736;font-weight:bold;font-size:14px">Quiero mantener mi hora</a>
+       <form method="POST" action="/anular" style="flex:1;margin:0">
+         <input type="hidden" name="token" value="${escapeHtml(token)}">
+         <button type="submit" class="btn-anular" style="width:100%;padding:14px;border:none;border-radius:999px;background:#c0392b;color:#ffffff;font-weight:bold;font-size:15px;cursor:pointer">Sí, anular mi hora</button>
+       </form>
+     </div>
+     <p style="margin:12px 0 0;text-align:center;font-size:13px;color:#626661">¿Prefieres cambiar la fecha? <a href="${escapeHtml(linkReagendar(reserva))}" target="_blank" rel="noopener" style="color:#2e4736;font-weight:bold;text-decoration:underline">Reagendar por WhatsApp</a></p>`
   );
 }
 
@@ -57,5 +84,13 @@ export function paginaNoEncontrada() {
     `<h1 style="margin:0 0 12px;font-size:22px">No encontramos esta reserva</h1>
      <p style="margin:0;color:#626661;line-height:1.6">El enlace no es válido o la hora ya fue anulada.
      Si necesitas ayuda, escríbenos por WhatsApp al +56 9 7917 0914.</p>`
+  );
+}
+
+export function paginaMantenida() {
+  return pagina(
+    "Hora mantenida",
+    `<h1 style="margin:0 0 12px;font-size:22px">Gracias por mantener tu hora agendada</h1>
+     <p style="margin:0;color:#626661;line-height:1.6">Te esperamos. Si necesitas cambiarla, escríbenos por WhatsApp al +56 9 7917 0914.</p>`
   );
 }

@@ -1,5 +1,6 @@
-import { validarReserva, esFechaValida, horasDelDia } from "./validar.js";
+import { validarReserva, esFechaValida, horasDelDia, formatearNombre } from "./validar.js";
 import { listarServicios, duracionDeServicio, formatearPrecio } from "./servicios.js";
+import { svgIcono } from "./iconos.js";
 import { origenPermitido } from "./cors.js";
 import { enviarRecordatorios, enviarCorreo } from "./recordatorios.js";
 import { textoConfirmacion, htmlConfirmacion } from "./correos.js";
@@ -10,6 +11,7 @@ import {
   respuestaHtml,
   paginaConfirmar,
   paginaAnulada,
+  paginaMantenida,
   paginaNoEncontrada,
 } from "./anular.js";
 
@@ -63,7 +65,7 @@ async function crearReserva(request, env) {
   const reserva = {
     fecha: datos.fecha,
     hora: datos.hora,
-    nombre: datos.nombre.trim(),
+    nombre: formatearNombre(datos.nombre),
     servicio: nombreServicio,
     duracion,
   };
@@ -180,6 +182,7 @@ export default {
         precio: s.precio,
         precioTexto: formatearPrecio(s.precio),
         duracion: s.duracion_minutos,
+        iconoSvg: svgIcono(s.icono, s.categoria),
       }));
       return respuesta({ servicios }, 200, env);
     }
@@ -190,6 +193,10 @@ export default {
 
     if (url.pathname === "/anular" && request.method === "GET") {
       return anularGet(url, env);
+    }
+
+    if (url.pathname === "/mantener" && request.method === "GET") {
+      return respuestaHtml(paginaMantenida());
     }
 
     if (url.pathname === "/anular" && request.method === "POST") {
