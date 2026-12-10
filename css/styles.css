@@ -521,8 +521,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   padding-bottom: 48px;
 }
 
-.footer-logo { display: inline-block; margin-bottom: 14px; }
-.footer-logo-img { display: block; height: 68px; width: auto; }
+.footer-logo { color: #ffffff; display: inline-block; margin-bottom: 14px; }
 
 .footer-marca p {
   font-size: 0.9rem;
