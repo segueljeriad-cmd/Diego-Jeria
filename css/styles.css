@@ -146,6 +146,8 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   font-weight: 700;
   color: var(--color-dark);
 }
+.logo-img { display: block; height: 68px; width: auto; }
+
 .logo span { color: var(--paleta-verde-salvia); }
 
 .nav-menu {
@@ -519,7 +521,8 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   padding-bottom: 48px;
 }
 
-.footer-logo { color: #ffffff; display: inline-block; margin-bottom: 14px; }
+.footer-logo { display: inline-block; margin-bottom: 14px; }
+.footer-logo-img { display: block; height: 68px; width: auto; }
 
 .footer-marca p {
   font-size: 0.9rem;
