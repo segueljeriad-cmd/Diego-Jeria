@@ -730,6 +730,23 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   color: rgba(255, 255, 255, 0.75);
 }
 
+/* Copyright a la izquierda y Política de privacidad a la extrema derecha */
+.footer-bottom .container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.footer-bottom p { margin: 0; }
+.footer-legal { margin-left: auto; }
+.footer-legal a {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.footer-legal a:hover { opacity: 0.8; }
+
 /* ---------- WhatsApp flotante (mismo estilo que Click to Chat en lacasaa.cl) ---------- */
 .whatsapp-float {
   position: fixed;

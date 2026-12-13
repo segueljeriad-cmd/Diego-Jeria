@@ -96,6 +96,10 @@ export function validarReserva(datos, ahora = new Date(), opciones = {}) {
     errores.push("Nombre inválido");
   }
 
+  if (datos?.politicaAceptada !== true) {
+    errores.push("Debes aceptar la Política de privacidad para agendar");
+  }
+
   // El correo es opcional solo cuando el administrador agrega la hora (cliente que pidió por teléfono).
   const correoVacio = typeof email !== "string" || email.trim() === "";
   if (!(opciones.emailOpcional && correoVacio) && !esEmailValido(email)) {

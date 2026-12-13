@@ -14,6 +14,7 @@ import {
   paginaAnulada,
   paginaMantenida,
   paginaNoEncontrada,
+  confirmarPorToken,
 } from "./anular.js";
 
 // Respuestas JSON con CORS para que GitHub Pages pueda llamar a la API.
@@ -127,6 +128,10 @@ export default {
 
     if (url.pathname === "/anular" && request.method === "GET") {
       return anularGet(url, env);
+    }
+
+    if (url.pathname === "/confirmar" && request.method === "GET") {
+      return respuestaHtml(await confirmarPorToken(env, url.searchParams.get("token")));
     }
 
     if (url.pathname === "/mantener" && request.method === "GET") {

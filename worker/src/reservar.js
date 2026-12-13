@@ -29,9 +29,9 @@ export async function guardarReserva(env, datos, opciones = {}) {
   try {
     await env.DB
       .prepare(
-        "INSERT INTO reservas (fecha, hora, nombre, telefono, email, servicio, token) VALUES (?, ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO reservas (fecha, hora, nombre, telefono, email, servicio, token, politica_aceptada_en, ofertas) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), ?)"
       )
-      .bind(reserva.fecha, reserva.hora, reserva.nombre, telefono, email || null, reserva.servicio, token)
+      .bind(reserva.fecha, reserva.hora, reserva.nombre, telefono, email || null, reserva.servicio, token, datos.ofertas === true ? 1 : 0)
       .run();
   } catch (err) {
     // El índice único de reservas activas rechaza un horario ya tomado.

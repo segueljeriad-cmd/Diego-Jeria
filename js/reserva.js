@@ -81,6 +81,49 @@ function mostrarAviso(titulo, parrafos, destacado) {
 document.addEventListener("DOMContentLoaded", () => {
   const modal = document.getElementById("modalReserva");
   const form = document.getElementById("formReserva");
+  function configurarObligatorios(form) {
+    var revisores = [];
+    var anclaDe = function (campo) {
+      if (campo.type === "checkbox") return campo.closest("label") || campo;
+      return campo.closest(".telefono-grupo") || campo;
+    };
+    var textoDe = function (campo) {
+      return campo.type === "checkbox" ? "Debes aceptar la Política de Privacidad para agendar." : campo.name === "nombre" ? "Agrega un nombre y apellido." : campo.name === "telefono" || campo.name === "telefono_digitos" ? "Agrega un teléfono válido." : campo.name === "email" ? "Agrega un correo electrónico." : campo.name === "servicio" ? "Selecciona un servicio." : campo.name === "hora" ? "Selecciona un horario." : "Este campo es obligatorio.";
+    };
+    var mensajeDe = function (campo) {
+      var ancla = anclaDe(campo);
+      var msg = ancla.nextElementSibling;
+      if (!msg || !msg.classList.contains("campo-error")) {
+        msg = document.createElement("small");
+        msg.className = "campo-error";
+        msg.style.cssText = "display:none;text-align:right;color:#b0553a;font-size:0.85rem;font-weight:500;margin-top:4px";
+      msg.textContent = textoDe(campo);
+        ancla.insertAdjacentElement("afterend", msg);
+      }
+      return msg;
+    };
+    var vacio = function (campo) {
+      return campo.type === "checkbox" ? !campo.checked : campo.value.trim() === "";
+    };
+    form.querySelectorAll("[required]").forEach(function (campo) {
+      var revisar = function () { mensajeDe(campo).style.display = vacio(campo) ? "block" : "none"; };
+      revisores.push(revisar);
+      campo.addEventListener("blur", revisar);
+      campo.addEventListener("change", revisar);
+      campo.addEventListener("input", function () {
+        if (campo.type !== "checkbox" && !vacio(campo)) revisar();
+      });
+    });
+    // Muestra el mensaje en todos los obligatorios vacíos y enfoca el primero.
+    return function revisarTodos() {
+      revisores.forEach(function (r) { r(); });
+      var primero = Array.prototype.find.call(form.querySelectorAll("[required]"), function (c) { return vacio(c); });
+      if (primero) primero.focus();
+      return Boolean(primero);
+    };
+  }
+
+  var revisarObligatorios = configurarObligatorios(form);
 
   // Nombre: solo letras y espacios, en mayúsculas, máximo 30 caracteres.
   const inputNombre = form.querySelector("input[name=nombre]");
@@ -113,6 +156,11 @@ document.addEventListener("DOMContentLoaded", () => {
   const inputFecha = document.getElementById("fecha");
   const contenedorHoras = document.getElementById("horas");
   const btnReservar = document.getElementById("btnReservar");
+  const msgHora = document.createElement("small");
+  msgHora.className = "campo-error";
+  msgHora.style.cssText = "display:none;text-align:right;color:#b0553a;font-size:0.85rem;font-weight:500;margin-top:4px";
+  msgHora.textContent = "Selecciona un horario.";
+  contenedorHoras.insertAdjacentElement("afterend", msgHora);
   const mensaje = document.getElementById("mensajeReserva");
 
   let horaElegida = null;
@@ -124,7 +172,8 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const actualizarBoton = () => {
-    btnReservar.disabled = cargando || !inputFecha.value || !horaElegida || !form.checkValidity();
+    if (horaElegida) msgHora.style.display = "none";
+    btnReservar.disabled = cargando;
   };
 
   const abrir = () => {
@@ -292,8 +341,9 @@ document.addEventListener("DOMContentLoaded", () => {
     mostrarMensaje("");
 
     if (!form.checkValidity() || !horaElegida) {
-      form.reportValidity();
-      return mostrarMensaje("Completa todos los datos y elige un horario.", "error");
+      if (!horaElegida) msgHora.style.display = "block";
+      if (!revisarObligatorios()) form.reportValidity();
+      return;
     }
 
     const datos = {
@@ -303,6 +353,8 @@ document.addEventListener("DOMContentLoaded", () => {
       telefono: `+569${form.telefono.value.replace(/\D/g, "")}`,
       email: form.email.value.trim(),
       servicio: form.servicio.value,
+      politicaAceptada: form.politica.checked,
+      ofertas: form.ofertas.checked,
     };
 
     cargando = true;

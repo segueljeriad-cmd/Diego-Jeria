@@ -18,7 +18,11 @@ CREATE TABLE IF NOT EXISTS reservas (
   estado                TEXT NOT NULL DEFAULT 'activa',
   creado_en             TEXT NOT NULL DEFAULT (datetime('now')),
   anulada_en            TEXT,
-  gcal_id               TEXT
+  gcal_id               TEXT,
+  oficina               TEXT,
+  confirmada_en         TEXT,
+  politica_aceptada_en  TEXT,
+  ofertas               INTEGER NOT NULL DEFAULT 0
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_reservas_token ON reservas (token);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_reservas_activa_fecha_hora ON reservas (fecha, hora) WHERE estado = 'activa';
