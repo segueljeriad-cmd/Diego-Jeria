@@ -62,7 +62,20 @@ export function esEmailValido(email) {
   return typeof email === "string" && email.length <= 254 && REGEX_EMAIL.test(email.trim());
 }
 
-export function validarReserva(datos, ahora = new Date()) {
+// Días hábiles (lunes a viernes) de anticipación para agendar: la primera fecha posible es el tercer día hábil después de hoy.
+export function fechaMinimaReserva(ahora = new Date()) {
+  const hoy = ahora.toLocaleDateString("sv-SE", { timeZone: "America/Santiago" });
+  const d = new Date(`${hoy}T12:00:00Z`);
+  let contados = 0;
+  while (contados < 3) {
+    d.setUTCDate(d.getUTCDate() + 1);
+    const dia = d.getUTCDay();
+    if (dia !== 0 && dia !== 6) contados++;
+  }
+  return d.toISOString().slice(0, 10);
+}
+
+export function validarReserva(datos, ahora = new Date(), opciones = {}) {
   const errores = [];
   const { fecha, hora, nombre, telefono, email, servicio } = datos ?? {};
 
@@ -70,6 +83,10 @@ export function validarReserva(datos, ahora = new Date()) {
   else if (!esDiaAtendido(fecha)) errores.push("Día no atendido");
 
   if (!esHoraValida(fecha, hora)) errores.push("Hora fuera del horario de atención");
+
+  if (esFechaValida(fecha) && !opciones.sinAnticipo && fecha < fechaMinimaReserva(ahora)) {
+    errores.push("Las horas se agendan con al menos 3 días hábiles de anticipación");
+  }
 
   if (esFechaValida(fecha) && esHoraValida(fecha, hora) && !esFechaFutura(fecha, hora, ahora)) {
     errores.push("La hora ya pasó");
@@ -79,7 +96,9 @@ export function validarReserva(datos, ahora = new Date()) {
     errores.push("Nombre inválido");
   }
 
-  if (!esEmailValido(email)) {
+  // El correo es opcional solo cuando el administrador agrega la hora (cliente que pidió por teléfono).
+  const correoVacio = typeof email !== "string" || email.trim() === "";
+  if (!(opciones.emailOpcional && correoVacio) && !esEmailValido(email)) {
     errores.push("Correo inválido");
   }
 

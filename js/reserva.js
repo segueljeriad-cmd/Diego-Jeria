@@ -5,6 +5,18 @@
 
 const API_RESERVAS = "https://diego-agenda-api.diego-masajes.workers.dev/reservas";
 
+// Tercer día hábil (lunes a viernes) después de hoy: primera fecha que se puede agendar.
+function fechaMinimaLocal() {
+  const d = new Date();
+  let contados = 0;
+  while (contados < 3) {
+    d.setDate(d.getDate() + 1);
+    const dia = d.getDay();
+    if (dia !== 0 && dia !== 6) contados++;
+  }
+  return fechaLocalISO(d);
+}
+
 // Fecha de hoy en formato AAAA-MM-DD, en hora local del navegador.
 function fechaLocalISO(fecha = new Date()) {
   const y = fecha.getFullYear();
@@ -118,7 +130,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const abrir = () => {
     modal.hidden = false;
     document.body.style.overflow = "hidden";
-    inputFecha.min = fechaLocalISO();
+    inputFecha.min = fechaMinimaLocal();
     form.querySelector("input[name='nombre']").focus();
   };
 
@@ -274,14 +286,17 @@ document.addEventListener("DOMContentLoaded", () => {
         inputFecha.value = "";
         limpiarHoras("Elige una fecha para ver los horarios.");
       } else if (res.status === 409) {
-        mostrarMensaje("Ese horario acaba de ser reservado. Elige otro.", "error");
+        mostrarMensaje("");
+        mostrarAviso("Horario no disponible", ["Ese horario acaba de ser reservado. Elige otro."]);
         cargarHoras(datos.fecha);
       } else {
+        mostrarMensaje("");
         const detalle = respuesta.detalles?.join(", ");
-        mostrarMensaje(detalle ? `Revisa los datos: ${detalle}.` : "No pudimos guardar la reserva. Intenta de nuevo.", "error");
+        mostrarAviso("Revisa los datos", [detalle ? `${detalle}.` : "No pudimos guardar la reserva. Intenta de nuevo."]);
       }
     } catch {
-      mostrarMensaje("Sin conexión con el servidor. Intenta de nuevo.", "error");
+      mostrarMensaje("");
+      mostrarAviso("Sin conexión", ["No hay conexión con el servidor. Intenta de nuevo."]);
     } finally {
       cargando = false;
       actualizarBoton();
