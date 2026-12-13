@@ -12,7 +12,7 @@ export function respuestaHtml(html, status = 200) {
   });
 }
 
-function pagina(titulo, cuerpo) {
+function pagina(titulo, cuerpo, mostrarSitio = false) {
   return `<!doctype html>
 <html lang="es">
 <head>
@@ -27,17 +27,28 @@ function pagina(titulo, cuerpo) {
     .marca-nombre::after { content: ''; position: absolute; left: 0; bottom: -10px; width: 46px; height: 2px; background: #94b08e; }
     .btn-mantener:hover { background: #dce4d7 !important; }
     .btn-anular:hover { background: #a93226 !important; }
+    .pagina-anular { margin: 0; min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 16px; background: #fafbf8; font-family: Georgia, 'Times New Roman', serif; color: #1f2421; }
+    .tarjeta-anular { width: 100%; max-width: 460px; }
+    .tarjeta-anular-caja { border-radius: 18px; overflow: hidden; box-shadow: 0 12px 32px rgba(46,71,54,0.12); text-align: left; }
+    .cuerpo-anular { background: #ffffff; padding: 32px; margin: 0; }
+    .sitio-anular { display: block; margin-top: 20px; text-align: center; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #2e4736; text-decoration: none; }
+    @media (max-width: 480px) {
+      .marca-nombre { font-size: 32px !important; }
+      .cuerpo-anular { padding: 24px 20px; }
+      .pagina-anular { padding: 16px 12px; }
+    }
   </style>
 </head>
-<body style="margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:#fafbf8;font-family:Georgia,'Times New Roman',serif;color:#1f2421">
-  <div style="width:100%;max-width:460px;text-align:center">
-    <div style="border-radius:18px;overflow:hidden;box-shadow:0 12px 32px rgba(46,71,54,0.12);text-align:left">
+<body class="pagina-anular">
+  <div class="tarjeta-anular">
+    <div class="tarjeta-anular-caja">
     <header style="margin:0;background:#2e4736;color:#ffffff;padding:26px 26px 22px">
       <div class="marca-nombre">Diego Seguel</div>
       <div style="margin-top:18px;font-size:13px;color:#dce4d7;font-family:Arial,Helvetica,sans-serif">Masoterapia · Terapias complementarias</div>
     </header>
-    <main style="background:#ffffff;padding:32px;margin:0">
+    <main class="cuerpo-anular">
       ${cuerpo}
+      ${mostrarSitio ? '<a class="sitio-anular" href="https://www.diegoseguel.cl">www.diegoseguel.cl</a>' : ""}
     </main>
     </div>
   </div>
@@ -74,7 +85,8 @@ export function paginaAnulada(reserva) {
     "Hora anulada",
     `<h1 style="margin:0 0 12px;font-size:22px">Tu hora fue anulada</h1>
      <p style="margin:0;color:#626661;line-height:1.6">La hora del ${escapeHtml(formatearFecha(reserva.fecha))} a las ${escapeHtml(reserva.hora)} quedó liberada.
-     Si quieres agendar otra, visita nuestra página.</p>`
+     Si quieres agendar otra, visita nuestra página.</p>`,
+    true
   );
 }
 
@@ -83,7 +95,8 @@ export function paginaNoEncontrada() {
     "Enlace no válido",
     `<h1 style="margin:0 0 12px;font-size:22px">No encontramos esta reserva</h1>
      <p style="margin:0;color:#626661;line-height:1.6">El enlace no es válido o la hora ya fue anulada.
-     Si necesitas ayuda, escríbenos por WhatsApp al +56 9 7917 0914.</p>`
+     Si necesitas ayuda, escríbenos por WhatsApp al +56 9 7917 0914.</p>`,
+    true
   );
 }
 

@@ -18,7 +18,7 @@ ALLOWED_ORIGIN = "https://www.diegoseguel.cl,https://diegoseguel.cl,https://segu
 # Remitente de los correos. Debe ser un dominio verificado en Resend.
 EMAIL_FROM = "Diego Seguel <reservas@diegoseguel.cl>"
 # Dirección pública de la API, usada en los enlaces "Anular" de los correos.
-PUBLIC_API_URL = "https://diego-agenda-api.diego-masajes.workers.dev"
+PUBLIC_API_URL = "https://www.diegoseguel.cl"
 
 # La clave de Resend NO va aquí. Se guarda con:
 #   npx wrangler secret put RESEND_API_KEY

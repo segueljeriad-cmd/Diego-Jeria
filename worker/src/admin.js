@@ -5,7 +5,8 @@ import { hoyEnChile, enviarCorreo } from "./recordatorios.js";
 import { enlaceAnular } from "./anular.js";
 import { borrarEventoCalendario } from "./calendario.js";
 import { ICONOS, svgIcono } from "./iconos.js";
-import { formatearNombre } from "./validar.js";
+import { formatearNombre, esFechaValida, horasDelDia } from "./validar.js";
+import { guardarReserva } from "./reservar.js";
 import { LOGO_VERDE_PNG, FAVICON_SVG } from "./logo.js";
 import {
   CATEGORIAS,
@@ -248,6 +249,13 @@ function pagina(titulo, cuerpo) {
 </html>`;
 }
 
+function respuestaJson(objeto, status = 200) {
+  return new Response(JSON.stringify(objeto), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
 function respuestaHtml(html, status = 200, extra = {}) {
   return new Response(html, {
     status,
@@ -455,6 +463,7 @@ function paginaPanel(reservas, { lunes, todo = false, hoy, resumen }) {
        </div>`;
 
   const cuerpoReservas = `
+       <p style="margin:0 0 16px"><a class="btn-pill btn-primario-admin" href="/agenda?accion=nueva-hora">Agregar hora</a></p>
        <div class="stats">
          ${tarjetaEstadistica("Hoy", resumen.hoy, resumen.hoy === 0 ? "Día libre" : horas(resumen.hoy))}
          ${tarjetaEstadistica("Próximos 7 días", resumen.proximos7, `Esta semana: ${resumen.semana}`)}
@@ -624,8 +633,38 @@ function paginaFormServicio({ id = null, valores, errores = [], ocupados = {} })
   const opcionesCategoria = CATEGORIAS
     .map((c) => `<option value="${c}" ${v.categoria === c ? "selected" : ""}>${escapeHtml(CATEGORIA_TEXTO[c])}</option>`)
     .join("");
-  const bloqueErrores = errores.length
-    ? `<div class="errores">${errores.map((e) => `<p>${escapeHtml(e)}</p>`).join("")}</div>`
+  const tituloAviso = mensaje ? "Hora agregada" : "No se pudo agregar la hora";
+  const textoAviso = mensaje
+    ? `<p>${escapeHtml(mensaje)}</p>`
+    : errores.map((e) => `<p>${escapeHtml(e)}</p>`).join("");
+  // Mismo diseño de ventana que el sitio público (modal-aviso), centrada sobre el formulario.
+  const dialogo = mensaje || errores.length
+    ? `<dialog id="modal-hora" class="modal-hora">
+        <button type="button" class="modal-hora-x" data-cerrar-hora aria-label="Cerrar">×</button>
+        <h2>${tituloAviso}</h2>
+        <div class="modal-hora-texto">${textoAviso}</div>
+        <button type="button" class="modal-hora-cerrar" data-cerrar-hora>Entendido</button>
+      </dialog>
+      <style>
+        .modal-hora { position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 300; border: none; border-radius: 20px; padding: 28px 26px 24px; max-width: 380px; width: calc(100% - 40px); box-shadow: 0 12px 32px rgba(46,71,54,0.18); color: #1f2421; font-family: Georgia, 'Times New Roman', serif; background: #ffffff; }
+        .modal-hora::backdrop { background: rgba(31,36,33,0.55); backdrop-filter: blur(3px); }
+        .modal-hora h2 { margin: 0 0 10px; text-align: center; font-size: 1.5rem; color: #2f8f5b; }
+        .modal-hora-texto { margin: 0 0 22px; text-align: center; color: #626661; line-height: 1.6; }
+        .modal-hora-texto p { margin: 0 0 8px; }
+        .modal-hora-x { position: absolute; top: 12px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent; font-size: 1.6rem; line-height: 1; color: #1f2421; cursor: pointer; }
+        .modal-hora-x:hover { background: #eef1e6; }
+        .modal-hora-cerrar { width: 100%; border: none; border-radius: 999px; padding: 12px; background: #c86446; color: #ffffff; font: inherit; font-weight: bold; cursor: pointer; }
+        .modal-hora-cerrar:hover { background: #2e4736; }
+      </style>
+      <script>
+        (function () {
+          var m = document.getElementById("modal-hora");
+          m.showModal();
+          m.querySelectorAll("[data-cerrar-hora]").forEach(function (b) {
+            b.addEventListener("click", function () { m.close(); });
+          });
+        })();
+      </script>`
     : "";
 
   return paginaAdmin({
@@ -748,6 +787,10 @@ export async function rutaAdmin(request, env, url) {
   if (ruta === "/agenda" && metodo === "GET") {
     if (!(await haySesion(request, env))) return respuestaHtml(paginaLogin());
 
+    if (url.searchParams.get("accion") === "nueva-hora") {
+      return respuestaHtml(paginaFormHora({ valores: VALORES_HORA_VACIOS, servicios: await listarServicios(env) }));
+    }
+
     if (url.searchParams.get("tab") === "servicios") {
       const accion = url.searchParams.get("accion");
       if (accion === "nuevo") return respuestaHtml(paginaFormServicio({ valores: VALORES_NUEVOS, ocupados: await iconosOcupados(env) }));
@@ -773,6 +816,45 @@ export async function rutaAdmin(request, env, url) {
 
     const reservas = await listarSemana(env, lunes, domingo);
     return respuestaHtml(paginaPanel(reservas, { lunes, hoy, resumen }));
+  }
+
+  if (ruta === "/agenda/horas/disponibles" && metodo === "GET") {
+    if (!(await haySesion(request, env))) return respuestaJson({ error: "Sesión expirada" }, 401);
+    const fecha = url.searchParams.get("fecha") ?? "";
+    if (!esFechaValida(fecha)) return respuestaJson({ horas: [], mensaje: "Elige una fecha válida." }, 400);
+    const horas = await horasLibres(env, fecha);
+    let mensaje = "";
+    if (horasDelDia(fecha).length === 0) mensaje = "Ese día no atendemos.";
+    else if (horas.length === 0) mensaje = "No quedan horas libres ese día.";
+    return respuestaJson({ horas, mensaje });
+  }
+
+  if (ruta === "/agenda/horas/nueva" && metodo === "POST") {
+    if (!(await haySesion(request, env))) return redirigir("/agenda");
+    const form = await request.formData();
+    const digitosTelefono = String(form.get("telefono_digitos") ?? "").replace(/\D/g, "").slice(0, 8);
+    const valores = {
+      fecha: String(form.get("fecha") ?? ""),
+      hora: String(form.get("hora") ?? ""),
+      servicio: String(form.get("servicio") ?? ""),
+      nombre: String(form.get("nombre") ?? ""),
+      telefono: digitosTelefono ? "+569" + digitosTelefono : "",
+      telefonoDigitos: formatearDigitos(digitosTelefono),
+      email: String(form.get("email") ?? "").trim(),
+    };
+    const { status, cuerpo } = await guardarReserva(env, valores, { sinAnticipo: true });
+    const servicios = await listarServicios(env);
+    if (status === 201) {
+      return respuestaHtml(
+        paginaFormHora({
+          valores: VALORES_HORA_VACIOS,
+          servicios,
+          mensaje: `Se agendó el ${formatearFecha(valores.fecha)} a las ${valores.hora} hrs.`,
+        })
+      );
+    }
+    const errores = cuerpo.detalles ?? [cuerpo.error];
+    return respuestaHtml(paginaFormHora({ valores, servicios, errores, horas: await horasLibres(env, valores.fecha) }), status);
   }
 
   if (ruta === "/agenda/servicios/guardar" && metodo === "POST") {
@@ -863,3 +945,131 @@ export async function rutaAdmin(request, env, url) {
 
   return null;
 }
+
+// ---- Agregar hora desde el panel (cliente que pidió por teléfono o WhatsApp) ----
+
+// Deja solo los 8 dígitos del celular, con un espacio cada 4: "1234 5678".
+function formatearDigitos(texto) {
+  const d = String(texto ?? "").replace(/\D/g, "").slice(0, 8);
+  return d.replace(/(\d{4})(\d{1,4})/, "$1 $2");
+}
+
+// Horas que todavía se pueden agregar para una fecha: las del horario de ese día menos las ya tomadas.
+async function horasLibres(env, fecha) {
+  if (!esFechaValida(fecha)) return [];
+  const { results } = await env.DB
+    .prepare("SELECT hora FROM reservas WHERE fecha = ? AND estado = 'activa'")
+    .bind(fecha)
+    .all();
+  const ocupadas = results.map((fila) => fila.hora);
+  return horasDelDia(fecha).filter((h) => !ocupadas.includes(h));
+}
+
+function paginaFormHora({ valores, servicios, horas = [], errores = [], mensaje = "" }) {
+  const opcionesHora = horas.length
+    ? horas.map((h) => `<option value="${h}" ${valores.hora === h ? "selected" : ""}>${h} hrs</option>`).join("")
+    : `<option value="">${valores.fecha ? "Sin horas disponibles" : "Elige una fecha primero"}</option>`;
+  const opcionesServicio = servicios
+    .map((s) => `<option value="${escapeHtml(s.nombre)}" ${valores.servicio === s.nombre ? "selected" : ""}>${escapeHtml(s.nombre)}</option>`)
+    .join("");
+  const bloqueErrores = errores.length
+    ? `<div class="errores">${errores.map((e) => `<p>${escapeHtml(e)}</p>`).join("")}</div>`
+    : "";
+  const bloqueMensaje = mensaje ? `<p class="mensaje-ok" style="margin:0 0 16px;font-weight:bold;color:#2f8f5b">${escapeHtml(mensaje)}</p>` : "";
+
+  return paginaAdmin({
+    pestana: "reservas",
+    titulo: "Agregar hora",
+    subtitulo: "Para clientes que pidieron la hora por teléfono o WhatsApp. Todos los campos son obligatorios.",
+    cuerpo: `${dialogo}<div class="card form-servicio">
+        <form method="POST" action="/agenda/horas/nueva" class="form-grid">
+          <label class="campo-form">Fecha
+            <input type="date" id="fecha-input" name="fecha" required min="${hoyEnChile()}" value="${escapeHtml(valores.fecha)}">
+          </label>
+          <label class="campo-form">Hora
+            <select id="hora-select" name="hora" required>${opcionesHora}</select>
+            <small id="hora-aviso" style="color:#626661"></small>
+          </label>
+          <label class="campo-form">Servicio
+            <select name="servicio" required><option value="">Selecciona un servicio</option>${opcionesServicio}</select>
+          </label>
+          <label class="campo-form">Nombre y apellido
+            <input id="nombre-input" name="nombre" required minlength="2" maxlength="30" autocomplete="off" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*" title="Solo letras y espacios" value="${escapeHtml(valores.nombre)}">
+          </label>
+          <label class="campo-form">Teléfono
+            <div style="display:flex;align-items:stretch">
+              <span style="display:flex;align-items:center;padding:0 12px;border:1px solid #dce4d7;border-right:none;border-radius:10px 0 0 10px;background:#f7f5f0;color:#1f2421">+569</span>
+              <input id="telefono-digitos" name="telefono_digitos" required inputmode="numeric" maxlength="9" autocomplete="off" placeholder="3456 7890" value="${escapeHtml(valores.telefonoDigitos)}" style="flex:1;min-width:0;border-radius:0 10px 10px 0">
+            </div>
+            <small id="telefono-aviso" style="color:#b0553a"></small>
+          </label>
+          <label class="campo-form">Correo
+            <input type="email" name="email" required maxlength="254" placeholder="cliente@correo.com" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9_%+\\-]*(\\.[A-Za-z0-9_%+\\-]+)*@[A-Za-z0-9]([A-Za-z0-9\\-]*[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9\\-]*[A-Za-z0-9])?)*\\.[A-Za-z]{2,}" title="Escribe un correo válido, por ejemplo cliente@correo.com" value="${escapeHtml(valores.email)}">
+          </label>
+          <div style="grid-column:1/-1;display:flex;gap:12px;justify-content:flex-end">
+            <a class="btn-pill" href="/agenda">Volver</a>
+            <button type="submit" class="btn-pill btn-primario-admin">Agregar hora</button>
+          </div>
+        </form>
+        <script>
+        (function () {
+          var fecha = document.getElementById("fecha-input");
+          var hora = document.getElementById("hora-select");
+          var aviso = document.getElementById("hora-aviso");
+          fecha.addEventListener("change", function () {
+            hora.innerHTML = "";
+            aviso.textContent = "";
+            if (!fecha.value) { hora.add(new Option("Elige una fecha primero", "")); return; }
+            hora.add(new Option("Cargando...", ""));
+            fetch("/agenda/horas/disponibles?fecha=" + encodeURIComponent(fecha.value), { credentials: "same-origin" })
+              .then(function (r) { return r.json(); })
+              .then(function (d) {
+                hora.innerHTML = "";
+                if (!d.horas || !d.horas.length) {
+                  hora.add(new Option("Sin horas disponibles", ""));
+                  aviso.textContent = d.mensaje || "No hay horas disponibles ese día.";
+                  return;
+                }
+                d.horas.forEach(function (h) { hora.add(new Option(h + " hrs", h)); });
+              })
+              .catch(function () { hora.innerHTML = ""; hora.add(new Option("No se pudo cargar", "")); });
+          });
+          var nombre = document.getElementById("nombre-input");
+          // Mientras escribe: solo letras y espacios, primera letra de cada palabra en mayúscula.
+          nombre.addEventListener("input", function () {
+            var pos = nombre.selectionStart;
+            var antes = nombre.value.length;
+            var limpio = nombre.value
+              .replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]/g, "")
+              .slice(0, 30)
+              .toLocaleLowerCase("es-CL")
+              .replace(/(^|\\s)(\\S)/gu, function (_, espacio, letra) { return espacio + letra.toLocaleUpperCase("es-CL"); });
+            nombre.value = limpio;
+            var quitados = antes - limpio.length;
+            nombre.setSelectionRange(Math.max(0, pos - quitados), Math.max(0, pos - quitados));
+          });
+          // Al salir del campo: espacios ordenados y formato final.
+          nombre.addEventListener("blur", function () {
+            nombre.value = nombre.value
+              .trim()
+              .replace(/\\s+/g, " ")
+              .toLocaleLowerCase("es-CL")
+              .replace(/(^|\\s)(\\S)/gu, function (_, espacio, letra) { return espacio + letra.toLocaleUpperCase("es-CL"); });
+          });
+          var tel = document.getElementById("telefono-digitos");
+          var telAviso = document.getElementById("telefono-aviso");
+          tel.addEventListener("input", function () {
+            var d = tel.value.replace(/\\D/g, "");
+            var bloqueado = /^[12]/.test(d);
+            if (bloqueado) d = d.slice(1);
+            d = d.slice(0, 8);
+            tel.value = d.replace(/(\\d{4})(\\d{1,4})/, "$1 $2");
+            telAviso.textContent = bloqueado ? "Solo números; el celular no puede empezar con 1 ni 2." : "";
+          });
+        })();
+        </script>
+      </div>`,
+  });
+}
+
+const VALORES_HORA_VACIOS = { fecha: "", hora: "", servicio: "", nombre: "", telefonoDigitos: "", email: "" };

@@ -5,7 +5,8 @@ import { origenPermitido } from "./cors.js";
 import { enviarRecordatorios, enviarCorreo } from "./recordatorios.js";
 import { textoConfirmacion, htmlConfirmacion } from "./correos.js";
 import { rutaAdmin } from "./admin.js";
-import { crearEventoCalendario, borrarEventoCalendario } from "./calendario.js";
+import { borrarEventoCalendario } from "./calendario.js";
+import { guardarReserva } from "./reservar.js";
 import {
   enlaceAnular,
   respuestaHtml,
@@ -53,75 +54,8 @@ async function crearReserva(request, env) {
   } catch {
     return respuesta({ error: "Cuerpo JSON inválido" }, 400, env);
   }
-
-  // La duración y la validez del servicio vienen de la tabla de servicios.
-  const nombreServicio = typeof datos?.servicio === "string" ? datos.servicio.trim() : "";
-  const duracion = await duracionDeServicio(env, nombreServicio);
-  const { errores } = validarReserva(datos);
-  if (duracion === null && !errores.includes("Servicio inválido")) errores.push("Servicio inválido");
-  if (errores.length) return respuesta({ error: "Datos inválidos", detalles: errores }, 400, env);
-
-  const token = crypto.randomUUID();
-  const reserva = {
-    fecha: datos.fecha,
-    hora: datos.hora,
-    nombre: formatearNombre(datos.nombre),
-    servicio: nombreServicio,
-    duracion,
-  };
-
-  try {
-    await env.DB
-      .prepare(
-        "INSERT INTO reservas (fecha, hora, nombre, telefono, email, servicio, token) VALUES (?, ?, ?, ?, ?, ?, ?)"
-      )
-      .bind(
-        reserva.fecha,
-        reserva.hora,
-        reserva.nombre,
-        datos.telefono.trim(),
-        datos.email.trim().toLowerCase(),
-        reserva.servicio,
-        token
-      )
-      .run();
-  } catch (err) {
-    // El índice único de reservas activas rechaza un horario ya tomado.
-    if (String(err?.message ?? err).includes("UNIQUE")) {
-      return respuesta({ error: "Ese horario ya fue reservado" }, 409, env);
-    }
-    throw err;
-  }
-
-  // Confirmación inmediata. Si el correo falla, la reserva igual queda guardada.
-  try {
-    const link = enlaceAnular(env, token);
-    await enviarCorreo(
-      env,
-      datos.email.trim(),
-      "Tu sesión está reservada",
-      textoConfirmacion(reserva, link),
-      htmlConfirmacion(reserva, link)
-    );
-  } catch (err) {
-    console.error("No se pudo enviar la confirmación", err);
-  }
-
-  // Evento en el calendario de Diego. Si falla, la reserva igual queda guardada.
-  try {
-    const gcalId = await crearEventoCalendario(env, {
-      ...reserva,
-      telefono: datos.telefono.trim(),
-      email: datos.email.trim().toLowerCase(),
-    });
-    if (gcalId) {
-      await env.DB.prepare("UPDATE reservas SET gcal_id = ? WHERE token = ?").bind(gcalId, token).run();
-    }
-  } catch (err) {
-    console.error("No se pudo crear el evento en el calendario", err);
-  }
-
-  return respuesta({ ok: true, fecha: reserva.fecha, hora: reserva.hora }, 201, env);
+  const { status, cuerpo } = await guardarReserva(env, datos);
+  return respuesta(cuerpo, status, env);
 }
 
 // Página de confirmación de anulación, abierta desde el enlace del correo.
