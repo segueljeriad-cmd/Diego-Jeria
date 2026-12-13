@@ -1,8 +1,8 @@
 // Página de administración para Diego: ver las horas tomadas, enviar recordatorios y anular reservas.
 // Acceso con una clave guardada como secreto (ADMIN_PASSWORD) y sesión firmada con HMAC.
-import { escapeHtml, formatearFecha, textoRecordatorio, htmlRecordatorio } from "./correos.js";
+import { escapeHtml, formatearFecha, formatearFechaConDia, nombreParaCorreo, textoRecordatorio, htmlRecordatorio, DIRECCION } from "./correos.js";
 import { hoyEnChile, enviarCorreo } from "./recordatorios.js";
-import { enlaceAnular } from "./anular.js";
+import { enlaceConfirmar } from "./anular.js";
 import { borrarEventoCalendario } from "./calendario.js";
 import { ICONOS, svgIcono } from "./iconos.js";
 import { formatearNombre, esFechaValida, horasDelDia } from "./validar.js";
@@ -310,7 +310,8 @@ function paginaLogin(error = "") {
   );
 }
 
-function chipRecordatorio(enviado) {
+function chipRecordatorio(enviado, confirmada) {
+  if (confirmada) return `<span class="chip chip-enviado">Confirmada</span>`;
   return enviado
     ? `<span class="chip chip-enviado">Enviado</span>`
     : `<span class="chip chip-pendiente">Pendiente</span>`;
@@ -322,8 +323,8 @@ function enlaceWhatsApp(telefono) {
 
 // Botón que, al pulsarlo, abre el modal reutilizable y envía el formulario solo si se acepta.
 // etiqueta/icono: lo que ve la persona en el botón. boton: texto del botón Aceptar del modal.
-function formConfirmar({ accion, id, volver, titulo, texto, boton, etiqueta, icono = "", clase, deshabilitado = false }) {
-  return `<form method="POST" action="${accion}" class="form-confirmar" data-titulo="${escapeHtml(titulo)}" data-texto="${escapeHtml(texto)}" data-boton="${escapeHtml(boton)}">
+function formConfirmar({ accion, id, volver, titulo, texto, boton, etiqueta, icono = "", clase, deshabilitado = false, detalles = [], editar = "", bloqueado = false }) {
+  return `<form method="POST" action="${accion}" class="form-confirmar" data-titulo="${escapeHtml(titulo)}" data-texto="${escapeHtml(texto)}" data-boton="${escapeHtml(boton)}" data-detalles="${escapeHtml(JSON.stringify(detalles))}" data-editar="${escapeHtml(editar)}" data-bloqueado="${bloqueado ? "1" : "0"}">
     <input type="hidden" name="id" value="${Number(id)}">
     <input type="hidden" name="volver" value="${escapeHtml(volver)}">
     <button type="submit" class="btn-pill ${clase}" ${deshabilitado ? "disabled" : ""}>${icono}${escapeHtml(etiqueta)}</button>
@@ -341,17 +342,28 @@ function botonesReserva(r, volver) {
     etiqueta: "Anular",
     clase: "btn-peligro",
   });
+  const sinOficina = !r.oficina;
   const recordar = formConfirmar({
     accion: "/agenda/recordar",
     id: r.id,
     volver,
-    titulo: "¿Enviar recordatorio?",
-    texto: r.email ? `Se enviará un correo de recordatorio a ${r.email}.` : "Esta hora no tiene correo registrado.",
-    boton: "Enviar",
+    titulo: "Recordatorio: tu sesión es mañana",
+    texto: `Hola ${nombreParaCorreo(r.nombre)}, te esperamos mañana para tu sesión. Te pedimos llegar unos 15 minutos antes de tu hora.`,
+    boton: "Enviar correo de recordatorio",
     etiqueta: "Recordar",
     icono: `${ICONO.campana} `,
     clase: "",
     deshabilitado: !r.email,
+    editar: `/agenda/oficina?id=${Number(r.id)}&volver=${encodeURIComponent(volver)}`,
+    bloqueado: sinOficina,
+    detalles: [
+      { etiqueta: "Para", valor: r.email ?? "Sin correo registrado" },
+      { etiqueta: "Servicio", valor: r.servicio },
+      { etiqueta: "Fecha", valor: formatearFechaConDia(r.fecha) },
+      { etiqueta: "Hora", valor: `${r.hora} hrs` },
+      { etiqueta: "Dirección", valor: DIRECCION },
+      { etiqueta: "Oficina", valor: r.oficina || "Sin oficina: edítala antes de enviar" },
+    ],
   });
   return { anular, recordar };
 }
@@ -364,7 +376,7 @@ function filaReserva(r, volver) {
     <td><div class="cliente">${escapeHtml(formatearNombre(r.nombre))}</div><div class="subtexto">${escapeHtml(r.telefono)}</div></td>
     <td><span class="chip-servicio">${escapeHtml(r.servicio)}</span></td>
     <td class="subtexto" style="font-size:13px;color:#1f2421">${escapeHtml(r.email ?? "—")}</td>
-    <td>${chipRecordatorio(r.recordatorio_enviado)}</td>
+    <td>${chipRecordatorio(r.recordatorio_enviado, r.confirmada_en)}</td>
     <td><div class="acciones">
       <a class="btn-icono" href="${enlaceWhatsApp(r.telefono)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">${ICONO.whatsapp}</a>
       ${recordar}
@@ -379,7 +391,7 @@ function tarjetaReserva(r, volver) {
   return `<article class="tarjeta" data-item data-buscar="${escapeHtml(buscar)}" data-servicio="${escapeHtml(r.servicio)}">
     <div class="tarjeta-cabecera">
       <span class="hora" style="font-size:22px">${escapeHtml(r.hora)}</span>
-      ${chipRecordatorio(r.recordatorio_enviado)}
+      ${chipRecordatorio(r.recordatorio_enviado, r.confirmada_en)}
     </div>
     <div class="cliente" style="margin-top:6px;font-size:16px">${escapeHtml(formatearNombre(r.nombre))}</div>
     <div class="subtexto">${escapeHtml(r.servicio)} · ${escapeHtml(r.telefono)}</div>
@@ -516,14 +528,48 @@ function paginaAdmin({ pestana, titulo, subtitulo, cuerpo }) {
 
      <dialog id="modalConfirmar" class="confirmar" aria-labelledby="tituloConfirmar">
        <form method="dialog">
+         <button type="submit" value="cancelar" class="confirmar-x" aria-label="Cerrar">×</button>
          <h2 id="tituloConfirmar">¿Estás seguro de continuar?</h2>
          <p id="textoConfirmar"></p>
+         <dl id="detalleConfirmar" class="detalle-confirmar"></dl>
          <div class="acciones">
-           <button type="submit" value="cancelar" style="background:#eef1e6;color:#1f2421">Cancelar</button>
            <button type="submit" value="aceptar" id="botonAceptar" style="background:#c0392b;color:#ffffff">Aceptar</button>
          </div>
        </form>
      </dialog>
+     <style>
+       .confirmar.vista-correo { font-family: Arial, Helvetica, sans-serif; color: #1f2421; text-align: left; }
+       .confirmar.vista-correo h2 { font-family: Arial, Helvetica, sans-serif; font-size: 22px; margin: 0 0 12px; color: #1f2421; }
+       .confirmar.vista-correo #textoConfirmar { color: #626661; line-height: 1.6; margin: 0 0 16px; font-size: 15px; }
+       .detalle-confirmar { display: none; }
+       .confirmar.vista-correo .detalle-confirmar { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 0; margin: 0 0 22px; padding-top: 6px; border-top: 1px solid #e5e5e5; }
+       .detalle-confirmar dt, .detalle-confirmar dd { margin: 0; padding: 10px 0; font-size: 15px; }
+       .detalle-confirmar dt { color: #626661; font-size: 14px; }
+       .detalle-confirmar dd { font-weight: bold; color: #1f2421; }
+       .confirmar { position: relative; }
+       .confirmar-x { position: absolute; top: 12px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent; font-size: 1.6rem; line-height: 1; color: #1f2421; cursor: pointer; }
+       .confirmar-x:hover { background: #eef1e6; }
+       .confirmar { position: fixed; inset: 0; margin: auto; height: fit-content; width: min(760px, calc(100% - 24px)); max-width: none; max-height: calc(100vh - 32px); overflow: hidden; border: none; border-radius: 20px; padding: 26px 26px 22px; box-shadow: 0 16px 40px rgba(31,36,33,0.22); background: #ffffff; }
+       .confirmar::backdrop { background: rgba(31,36,33,0.55); backdrop-filter: blur(3px); }
+       .confirmar.vista-correo h2 { font-size: 20px; padding-right: 36px; }
+       .confirmar.vista-correo #textoConfirmar { font-size: 14px; margin: 0 0 12px; }
+       .confirmar.vista-correo .detalle-confirmar { margin: 0 0 18px; }
+       .confirmar.vista-correo .detalle-confirmar dt, .confirmar.vista-correo .detalle-confirmar dd { padding: 7px 0; font-size: 14px; }
+       .detalle-confirmar dd { min-width: 0; white-space: nowrap; }
+       .detalle-confirmar dt { white-space: nowrap; }
+       @media (max-width: 640px) {
+         .confirmar { width: calc(100% - 12px); max-width: none; padding: 20px 14px 18px; }
+         .confirmar.vista-correo .detalle-confirmar { grid-template-columns: 82px minmax(0, 1fr); }
+         .confirmar.vista-correo .detalle-confirmar dt, .confirmar.vista-correo .detalle-confirmar dd { font-size: 13px; }
+       }
+       .confirmar .acciones { display: flex; gap: 10px; justify-content: flex-end; align-items: center; }
+       .confirmar .acciones > * { height: 46px; display: inline-flex; align-items: center; justify-content: center; border-radius: 999px; font: inherit; font-weight: bold; padding: 0 22px; border: none; cursor: pointer; text-decoration: none; }
+       .confirmar .acciones > button:disabled { opacity: 0.5; cursor: not-allowed; }
+       .detalle-confirmar .con-editar { display: flex; align-items: center; }
+       .oficina-input { flex: 1; min-width: 0; padding: 6px 10px; border: 1.5px solid #dce4d7; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 400; }
+       .editar-oficina { display: inline-flex; align-items: center; margin-left: auto; border: none; cursor: pointer; font: inherit; padding: 4px 12px; border-radius: 999px; background: #eef1e6; color: #2e4736; font-size: 13px; font-weight: bold; text-decoration: none; }
+       .editar-oficina:hover { background: #dce4d7; }
+     </style>
      <script>
        (function () {
          var modal = document.getElementById("modalConfirmar");
@@ -539,12 +585,74 @@ function paginaAdmin({ pestana, titulo, subtitulo, cuerpo }) {
              titulo.textContent = f.dataset.titulo;
              texto.textContent = f.dataset.texto;
              botonAceptar.textContent = f.dataset.boton;
+             botonAceptar.disabled = f.dataset.bloqueado === "1";
+             modal.classList.toggle("vista-correo", (f.dataset.detalles || "[]") !== "[]");
+             var detalle = document.getElementById("detalleConfirmar");
+             detalle.replaceChildren();
+             var items = [];
+             try { items = JSON.parse(f.dataset.detalles || "[]"); } catch (err) { items = []; }
+             items.forEach(function (it) {
+               var dt = document.createElement("dt");
+               dt.textContent = it.etiqueta;
+               var dd = document.createElement("dd");
+               dd.textContent = it.valor;
+               if (it.etiqueta === "Oficina" && f.dataset.editar) {
+                 dd.classList.add("con-editar");
+                 var boton = document.createElement("button");
+                 boton.type = "button";
+                 boton.textContent = "Editar";
+                 boton.className = "editar-oficina";
+                 boton.addEventListener("click", function () {
+                   var actual = it.valor.indexOf("Sin oficina") === 0 ? "" : it.valor;
+                   var campo = document.createElement("input");
+                   campo.type = "text";
+                   campo.maxLength = 80;
+                   campo.placeholder = "Ej: Oficina 302, Torre B";
+                   campo.value = actual;
+                   campo.className = "oficina-input";
+                   var guardar = document.createElement("button");
+                   guardar.type = "button";
+                   guardar.textContent = "Guardar";
+                   guardar.className = "editar-oficina";
+                   guardar.addEventListener("click", function () {
+                     var valor = campo.value.replace(/\\s+/g, " ").trim();
+                     if (!valor) { campo.focus(); return; }
+                     var datos = new FormData();
+                     datos.append("id", f.querySelector("input[name=id]").value);
+                     datos.append("oficina", valor);
+                     datos.append("volver", f.querySelector("input[name=volver]").value);
+                     guardar.disabled = true;
+                     fetch("/agenda/oficina", { method: "POST", body: datos, credentials: "same-origin" })
+                       .then(function (res) {
+                         if (!res.ok) throw new Error("no guardado");
+                         it.valor = valor;
+                         var lista = JSON.parse(f.dataset.detalles || "[]");
+                         lista.forEach(function (x) { if (x.etiqueta === "Oficina") x.valor = valor; });
+                         f.dataset.detalles = JSON.stringify(lista);
+                         f.dataset.bloqueado = "0";
+                         botonAceptar.disabled = false;
+                         dd.replaceChildren(document.createTextNode(valor + " "), boton);
+                       })
+                       .catch(function () {
+                         guardar.disabled = false;
+                         guardar.textContent = "Reintentar";
+                       });
+                   });
+                   dd.replaceChildren(campo, guardar);
+                   campo.focus();
+                 });
+                 dd.append(" ", boton);
+               }
+               detalle.append(dt, dd);
+             });
+             document.body.style.overflow = "hidden";
              modal.showModal();
            });
          });
          modal.addEventListener("close", function () {
            if (modal.returnValue === "aceptar" && formPendiente) formPendiente.submit();
            formPendiente = null;
+           document.body.style.overflow = "";
          });
 
          var buscar = document.getElementById("buscar");
@@ -737,7 +845,7 @@ async function resumenAgenda(env, hoy, lunes, domingo) {
 }
 
 const COLUMNAS_RESERVA =
-  "id, fecha, hora, nombre, telefono, email, servicio, recordatorio_enviado, token";
+  "id, fecha, hora, nombre, telefono, email, servicio, recordatorio_enviado, token, oficina, confirmada_en";
 
 async function listarDesdeHoy(env, desde) {
   const { results } = await env.DB
@@ -761,9 +869,9 @@ async function enviarRecordatorioManual(env, id) {
     .prepare(`SELECT ${COLUMNAS_RESERVA} FROM reservas WHERE id = ? AND estado = 'activa'`)
     .bind(id)
     .first();
-  if (!reserva?.email) return;
+  if (!reserva?.email || !reserva.oficina) return;
 
-  const link = reserva.token ? enlaceAnular(env, reserva.token) : null;
+  const link = reserva.token ? enlaceConfirmar(env, reserva.token) : null;
   try {
     const enviado = await enviarCorreo(
       env,
@@ -841,6 +949,8 @@ export async function rutaAdmin(request, env, url) {
       telefono: digitosTelefono ? "+569" + digitosTelefono : "",
       telefonoDigitos: formatearDigitos(digitosTelefono),
       email: String(form.get("email") ?? "").trim(),
+      politicaAceptada: form.get("politica") === "on",
+      ofertas: form.get("ofertas") === "on",
     };
     const { status, cuerpo } = await guardarReserva(env, valores, { sinAnticipo: true });
     const servicios = await listarServicios(env);
@@ -935,6 +1045,28 @@ export async function rutaAdmin(request, env, url) {
     return redirigir(volverSeguro(form.get("volver")));
   }
 
+  if (ruta === "/agenda/oficina" && metodo === "GET") {
+    if (!(await haySesion(request, env))) return redirigir("/agenda");
+    const id = Number(url.searchParams.get("id"));
+    const reserva = await env.DB
+      .prepare(`SELECT ${COLUMNAS_RESERVA} FROM reservas WHERE id = ? AND estado = 'activa'`)
+      .bind(id)
+      .first();
+    if (!reserva) return redirigir("/agenda");
+    return respuestaHtml(paginaFormOficina({ reserva, volver: volverSeguro(url.searchParams.get("volver")) }));
+  }
+
+  if (ruta === "/agenda/oficina" && metodo === "POST") {
+    if (!(await haySesion(request, env))) return redirigir("/agenda");
+    const form = await request.formData();
+    const id = Number(form.get("id"));
+    const oficina = String(form.get("oficina") ?? "").replace(/\s+/g, " ").trim().slice(0, 80);
+    if (Number.isInteger(id) && id > 0 && oficina) {
+      await env.DB.prepare("UPDATE reservas SET oficina = ? WHERE id = ? AND estado = 'activa'").bind(oficina, id).run();
+    }
+    return redirigir(volverSeguro(form.get("volver")));
+  }
+
   if (ruta === "/agenda/recordar" && metodo === "POST") {
     if (!(await haySesion(request, env))) return redirigir("/agenda");
     const form = await request.formData();
@@ -965,6 +1097,28 @@ async function horasLibres(env, fecha) {
   return horasDelDia(fecha).filter((h) => !ocupadas.includes(h));
 }
 
+function paginaFormOficina({ reserva, volver }) {
+  return paginaAdmin({
+    pestana: "reservas",
+    titulo: "Oficina de atención",
+    subtitulo: `Se incluirá en el correo de recordatorio de ${formatearNombre(reserva.nombre)}.`,
+    cuerpo: `<div class="card form-servicio">
+        <p style="margin:0 0 16px;color:#626661">${escapeHtml(formatearNombre(reserva.nombre))} · ${escapeHtml(reserva.servicio)} · ${escapeHtml(formatearFechaConDia(reserva.fecha))} a las ${escapeHtml(reserva.hora)} hrs</p>
+        <form method="POST" action="/agenda/oficina" class="form-grid">
+          <input type="hidden" name="id" value="${Number(reserva.id)}">
+          <input type="hidden" name="volver" value="${escapeHtml(volver)}">
+          <label class="campo-form">Oficina
+            <input name="oficina" required maxlength="80" placeholder="Ej: Oficina 302, Torre B" value="${escapeHtml(reserva.oficina ?? "")}">
+          </label>
+          <div style="grid-column:1/-1;display:flex;gap:12px;justify-content:flex-end">
+            <a class="btn-pill" href="${escapeHtml(volver)}">Volver</a>
+            <button type="submit" class="btn-pill btn-primario-admin">Guardar oficina</button>
+          </div>
+        </form>
+      </div>`,
+  });
+}
+
 function paginaFormHora({ valores, servicios, horas = [], errores = [], mensaje = "" }) {
   const opcionesHora = horas.length
     ? horas.map((h) => `<option value="${h}" ${valores.hora === h ? "selected" : ""}>${h} hrs</option>`).join("")
@@ -982,7 +1136,7 @@ function paginaFormHora({ valores, servicios, horas = [], errores = [], mensaje 
     titulo: "Agregar hora",
     subtitulo: "Para clientes que pidieron la hora por teléfono o WhatsApp. Todos los campos son obligatorios.",
     cuerpo: `${dialogo}<div class="card form-servicio">
-        <form method="POST" action="/agenda/horas/nueva" class="form-grid">
+        <form method="POST" action="/agenda/horas/nueva" class="form-grid" novalidate>
           <label class="campo-form">Fecha
             <input type="date" id="fecha-input" name="fecha" required min="${hoyEnChile()}" value="${escapeHtml(valores.fecha)}">
           </label>
@@ -1006,6 +1160,16 @@ function paginaFormHora({ valores, servicios, horas = [], errores = [], mensaje 
           <label class="campo-form">Correo
             <input type="email" name="email" required maxlength="254" placeholder="cliente@correo.com" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9_%+\\-]*(\\.[A-Za-z0-9_%+\\-]+)*@[A-Za-z0-9]([A-Za-z0-9\\-]*[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9\\-]*[A-Za-z0-9])?)*\\.[A-Za-z]{2,}" title="Escribe un correo válido, por ejemplo cliente@correo.com" value="${escapeHtml(valores.email)}">
           </label>
+          <div style="grid-column:1/-1;display:grid;gap:10px">
+            <label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:0.92rem">
+              <input type="checkbox" name="politica" required ${valores.politicaAceptada ? "checked" : ""} style="margin-top:3px">
+              <span>He leído y acepto la <a href="https://www.diegoseguel.cl/privacidad.html" target="_blank" rel="noopener noreferrer">Política de Privacidad</a></span>
+            </label>
+            <label style="display:flex;gap:10px;align-items:flex-start;font-size:0.92rem">
+              <input type="checkbox" name="ofertas" ${valores.ofertas ? "checked" : ""} style="margin-top:3px">
+              <span>Quiero recibir ofertas especiales sobre los servicios (opcional)</span>
+            </label>
+          </div>
           <div style="grid-column:1/-1;display:flex;gap:12px;justify-content:flex-end">
             <a class="btn-pill" href="/agenda">Volver</a>
             <button type="submit" class="btn-pill btn-primario-admin">Agregar hora</button>
@@ -1013,6 +1177,56 @@ function paginaFormHora({ valores, servicios, horas = [], errores = [], mensaje 
         </form>
         <script>
         (function () {
+          function configurarObligatorios(form) {
+            var revisores = [];
+            var anclaDe = function (campo) {
+              if (campo.type === "checkbox") return campo.closest("label") || campo;
+              return campo.closest(".telefono-grupo") || campo;
+            };
+            var textoDe = function (campo) {
+              return campo.type === "checkbox" ? "Debes aceptar la Política de Privacidad para agendar." : campo.name === "nombre" ? "Agrega un nombre y apellido." : campo.name === "telefono" || campo.name === "telefono_digitos" ? "Agrega un teléfono válido." : campo.name === "email" ? "Agrega un correo electrónico." : campo.name === "servicio" ? "Selecciona un servicio." : campo.name === "hora" ? "Selecciona un horario." : "Este campo es obligatorio.";
+            };
+            var mensajeDe = function (campo) {
+              var ancla = anclaDe(campo);
+              var msg = ancla.nextElementSibling;
+              if (!msg || !msg.classList.contains("campo-error")) {
+                msg = document.createElement("small");
+                msg.className = "campo-error";
+                msg.style.cssText = "display:none;text-align:right;color:#b0553a;font-size:0.85rem;font-weight:500;margin-top:4px";
+      msg.textContent = textoDe(campo);
+                ancla.insertAdjacentElement("afterend", msg);
+              }
+              return msg;
+            };
+            var vacio = function (campo) {
+              return campo.type === "checkbox" ? !campo.checked : campo.value.trim() === "";
+            };
+            form.querySelectorAll("[required]").forEach(function (campo) {
+              var revisar = function () { mensajeDe(campo).style.display = vacio(campo) ? "block" : "none"; };
+              revisores.push(revisar);
+              campo.addEventListener("blur", revisar);
+              campo.addEventListener("change", revisar);
+              campo.addEventListener("input", function () {
+                if (campo.type !== "checkbox" && !vacio(campo)) revisar();
+              });
+            });
+            // Muestra el mensaje en todos los obligatorios vacíos y enfoca el primero.
+            return function revisarTodos() {
+              revisores.forEach(function (r) { r(); });
+              var primero = Array.prototype.find.call(form.querySelectorAll("[required]"), function (c) { return vacio(c); });
+              if (primero) primero.focus();
+              return Boolean(primero);
+            };
+          }
+
+          var formHora = document.querySelector("form.form-grid");
+          var revisarObligatorios = configurarObligatorios(formHora);
+          formHora.addEventListener("submit", function (e) {
+            if (!formHora.checkValidity()) {
+              e.preventDefault();
+              if (!revisarObligatorios()) formHora.reportValidity();
+            }
+          });
           var fecha = document.getElementById("fecha-input");
           var hora = document.getElementById("hora-select");
           var aviso = document.getElementById("hora-aviso");

@@ -36,7 +36,7 @@ export function nombreParaCorreo(nombre) {
     .replace(/(^|\s)(\S)/gu, (_, espacio, letra) => espacio + letra.toLocaleUpperCase("es-CL"));
 }
 
-const DIRECCION = "Av. Vicuña Mackenna 7255, Edificio Bellavista";
+export const DIRECCION = "Av. Vicuña Mackenna 7255, Edificio Bellavista";
 const MAPS_URL = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${DIRECCION}, La Florida, Región Metropolitana, Chile`);
 const PIE_TEXTO = "Diego Seguel\nMasoterapia y terapias complementarias\nContáctanos: +56 9 7917 0914";
 
@@ -52,6 +52,7 @@ export function textoConfirmacion(reserva, linkAnular) {
     `Duración: ${reserva.duracion} minutos (aproximadamente)`,
     `Dirección: ${DIRECCION}`,
     `Ver en Google Maps: ${MAPS_URL}`,
+    "Oficina: Te enviaremos la oficina un día antes.",
     "",
     "Te esperamos 15 minutos antes para comenzar con tranquilidad; te enviaremos un recordatorio el día anterior.",
     linkAnular ? `Si no puedes asistir, anula tu hora aquí: ${linkAnular}` : "",
@@ -67,11 +68,12 @@ export function textoRecordatorio(reserva, linkAnular) {
     "",
     `Te recordamos tu sesión de ${reserva.servicio} mañana ${formatearFecha(reserva.fecha)} a las ${reserva.hora}.`,
     `Dirección: ${DIRECCION}`,
+    ...(reserva.oficina ? [`Oficina: ${reserva.oficina}`] : []),
     `Ver en Google Maps: ${MAPS_URL}`,
     "",
     "Te pedimos llegar unos 15 minutos antes de tu hora, así podemos comenzar con tranquilidad.",
     "",
-    linkAnular ? `Si no puedes asistir, anula tu hora aquí: ${linkAnular}` : "",
+    linkAnular ? `Confirma tu asistencia aquí: ${linkAnular}` : "",
     "",
     "Te esperamos,",
     PIE_TEXTO,
@@ -79,7 +81,7 @@ export function textoRecordatorio(reserva, linkAnular) {
 }
 
 // Plantilla HTML con estilos en línea (los correos no admiten hojas de estilo externas).
-export function plantillaCorreo({ titulo, intro, detalles, linkAnular }) {
+export function plantillaCorreo({ titulo, intro, detalles, linkAnular, textoBoton = "Anular", nota = "Si no puedes asistir, puedes anular tu hora con este botón." }) {
   const filas = detalles
     .map(([etiqueta, valor]) => {
       const fila =
@@ -92,9 +94,9 @@ export function plantillaCorreo({ titulo, intro, detalles, linkAnular }) {
 
   const boton = linkAnular
     ? `<p style="margin:30px 0 0;text-align:center">
-         <a href="${escapeHtml(linkAnular)}" style="display:inline-block;padding:14px 32px;border-radius:999px;background:#2e4736;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px">Anular</a>
+         <a href="${escapeHtml(linkAnular)}" style="display:inline-block;padding:14px 32px;border-radius:999px;background:#2e4736;color:#ffffff;text-decoration:none;font-weight:bold;font-size:15px">${escapeHtml(textoBoton)}</a>
        </p>
-       <p style="margin:12px 0 0;text-align:center;font-size:12px;color:#626661">Si no puedes asistir, puedes anular tu hora con este botón.</p>`
+       <p style="margin:12px 0 0;text-align:center;font-size:12px;color:#626661">${escapeHtml(nota)}</p>`
     : "";
 
   return `<!doctype html>
@@ -138,6 +140,7 @@ export function htmlConfirmacion(reserva, linkAnular) {
       ["Hora", `${reserva.hora} hrs`],
       ["Duración", `${reserva.duracion} minutos (aproximadamente)`],
       ["Dirección", DIRECCION],
+      ["Oficina", "Te enviaremos la oficina un día antes."],
     ],
     linkAnular,
   });
@@ -152,7 +155,10 @@ export function htmlRecordatorio(reserva, linkAnular) {
       ["Fecha", formatearFechaConDia(reserva.fecha)],
       ["Hora", `${reserva.hora} hrs`],
       ["Dirección", DIRECCION],
+      ...(reserva.oficina ? [["Oficina", reserva.oficina]] : []),
     ],
     linkAnular,
+    textoBoton: "Confirmar",
+    nota: "Confirma tu asistencia con este botón.",
   });
 }

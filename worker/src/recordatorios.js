@@ -1,7 +1,7 @@
 // Recordatorios por correo: se envían el día anterior a la cita.
 // Se ejecuta con un Cron Trigger diario (ver wrangler.toml).
 import { textoRecordatorio, htmlRecordatorio } from "./correos.js";
-import { enlaceAnular } from "./anular.js";
+import { enlaceConfirmar } from "./anular.js";
 
 // Dada una fecha AAAA-MM-DD, devuelve el día siguiente en el mismo formato.
 export function fechaSiguiente(fechaISO) {
@@ -41,15 +41,15 @@ export async function enviarRecordatorios(env, ahora = new Date()) {
   const manana = fechaSiguiente(hoyEnChile(ahora));
   const { results } = await env.DB
     .prepare(
-      "SELECT id, fecha, hora, nombre, servicio, email, token FROM reservas " +
-      "WHERE fecha = ? AND estado = 'activa' AND recordatorio_enviado = 0 AND email IS NOT NULL"
+      "SELECT id, fecha, hora, nombre, servicio, email, token, oficina FROM reservas " +
+      "WHERE fecha = ? AND estado = 'activa' AND recordatorio_enviado = 0 AND email IS NOT NULL AND oficina IS NOT NULL AND oficina <> ''"
     )
     .bind(manana)
     .all();
 
   let enviados = 0;
   for (const reserva of results) {
-    const link = reserva.token ? enlaceAnular(env, reserva.token) : null;
+    const link = reserva.token ? enlaceConfirmar(env, reserva.token) : null;
     const ok = await enviarCorreo(
       env,
       reserva.email,

@@ -107,3 +107,28 @@ export function paginaMantenida() {
      <p style="margin:0;color:#626661;line-height:1.6">Te esperamos. Si necesitas cambiarla, escríbenos por WhatsApp al +56 9 7917 0914.</p>`
   );
 }
+
+// Confirmación de asistencia desde el correo de recordatorio.
+export function enlaceConfirmar(env, token) {
+  return `${env.PUBLIC_API_URL}/confirmar?token=${encodeURIComponent(token)}`;
+}
+
+export async function confirmarPorToken(env, token) {
+  if (typeof token !== "string" || token.length < 10) return paginaNoEncontrada();
+  const reserva = await env.DB
+    .prepare("SELECT id, fecha, hora, estado FROM reservas WHERE token = ?")
+    .bind(token)
+    .first();
+  if (!reserva || reserva.estado !== "activa") return paginaNoEncontrada();
+  await env.DB
+    .prepare("UPDATE reservas SET confirmada_en = COALESCE(confirmada_en, datetime('now')) WHERE id = ?")
+    .bind(reserva.id)
+    .run();
+  return pagina(
+    "Hora confirmada",
+    `<h1 style="margin:0 0 12px;font-size:22px">¡Gracias, tu hora está confirmada!</h1>
+     <p style="margin:0;color:#626661;line-height:1.6">Te esperamos el ${escapeHtml(formatearFecha(reserva.fecha))} a las ${escapeHtml(reserva.hora)} hrs.
+     Recuerda llegar 15 minutos antes para comenzar con tranquilidad.</p>`,
+    true
+  );
+}

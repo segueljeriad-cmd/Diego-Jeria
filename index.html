@@ -6,8 +6,58 @@
   <meta name="description" content="Masoterapia y terapias complementarias para el bienestar integral de cuerpo, mente y emociones.">
   <title>Diego Seguel · Masajes y Terapias Complementarias</title>
   <link rel="icon" type="image/svg+xml" href="img/favicon.svg">
+  <link rel="canonical" href="https://www.diegoseguel.cl/">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/reserva.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": [
+      "HealthAndBeautyBusiness",
+      "LocalBusiness"
+    ],
+    "@id": "https://www.diegoseguel.cl/#negocio",
+    "name": "Diego Seguel",
+    "alternateName": "Masoterapias y terapias complementarias",
+    "description": "Masoterapia y terapias complementarias para el bienestar integral de cuerpo, mente y emociones: masajes descontracturantes, reiki, tameana, desbloqueo y alineación de chakras.",
+    "url": "https://www.diegoseguel.cl/",
+    "telephone": "+56979170914",
+    "image": "https://www.diegoseguel.cl/img/Diego.png",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Av. Vicuña Mackenna 7255, Edificio Bellavista",
+      "addressLocality": "La Florida",
+      "addressRegion": "Región Metropolitana",
+      "addressCountry": "CL"
+    },
+    "areaServed": {
+      "@type": "City",
+      "name": "La Florida"
+    },
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+          "Tuesday",
+          "Wednesday",
+          "Thursday"
+        ],
+        "opens": "19:00",
+        "closes": "21:00"
+      },
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": "Friday",
+        "opens": "17:00",
+        "closes": "21:00"
+      }
+    ],
+    "sameAs": [
+      "https://www.instagram.com/jeriadiego/",
+      "https://www.facebook.com/djeria1"
+    ]
+  }
+  </script>
 </head>
 <body>
 
@@ -167,6 +217,7 @@
     <div class="footer-bottom">
       <div class="container">
         <p>© 2026 Diego Seguel · Masoterapias y terapias complementarias. Todos los derechos reservados.</p>
+        <p class="footer-legal"><a href="privacidad.html">Política de privacidad</a></p>
       </div>
     </div>
   </footer>
@@ -225,6 +276,15 @@
             <option value="" disabled selected>Cargando servicios…</option>
           </select>
           <span class="ayuda" id="duracionReserva" hidden></span>
+        </label>
+
+        <label class="campo-check">
+          <input type="checkbox" name="politica" required>
+          <span>He leído y acepto la <a href="privacidad.html" target="_blank" rel="noopener noreferrer">Política de Privacidad</a></span>
+        </label>
+        <label class="campo-check">
+          <input type="checkbox" name="ofertas">
+          <span>Quiero recibir ofertas especiales sobre los servicios <em>(opcional)</em></span>
         </label>
 
         <button type="submit" class="btn btn-primary btn-reservar" id="btnReservar" disabled>Confirmar reserva</button>

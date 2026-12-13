@@ -343,3 +343,19 @@ input[type="date"] {
   color-scheme: light;
   accent-color: var(--color-primary);
 }
+
+/* Casillas de política de privacidad y ofertas en el formulario de reserva */
+.campo-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.92rem;
+  color: var(--color-muted);
+  margin: 6px 0;
+}
+.campo-check input {
+  width: auto;
+  margin-top: 3px;
+  accent-color: var(--color-primary);
+}
+.campo-check a { color: var(--color-primary); text-decoration: underline; }

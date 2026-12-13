@@ -10,6 +10,7 @@ const reservaBase = {
   hora: "19:15",
   nombre: "Ana Pérez",
   telefono: "+569 3123 4567",
+  politicaAceptada: true,
   email: "ana@example.com",
   servicio: "Relajación",
 };
@@ -101,4 +102,10 @@ test("exige un correo válido", () => {
   assert.equal(esEmailValido(""), false);
   const r = validarReserva({ ...reservaBase, email: "sin-arroba" }, AHORA);
   assert.ok(r.errores.includes("Correo inválido"));
+});
+
+test("exige aceptar la Política de privacidad para agendar", () => {
+  const r = validarReserva({ ...reservaBase, politicaAceptada: false }, AHORA);
+  assert.equal(r.ok, false);
+  assert.ok(r.errores.includes("Debes aceptar la Política de privacidad para agendar"));
 });
