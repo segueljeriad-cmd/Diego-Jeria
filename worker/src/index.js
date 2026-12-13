@@ -203,7 +203,7 @@ export default {
       return anularPost(request, env);
     }
 
-    if (url.pathname.startsWith("/admin")) {
+    if (url.pathname.startsWith("/agenda")) {
       const respuestaAdmin = await rutaAdmin(request, env, url);
       if (respuestaAdmin) return respuestaAdmin;
     }

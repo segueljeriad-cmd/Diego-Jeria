@@ -112,7 +112,7 @@ export function lunesDe(fechaISO) {
 
 // Solo se vuelve a rutas del propio panel, para no redirigir a otros sitios.
 function volverSeguro(valor) {
-  return typeof valor === "string" && /^\/admin(\?[a-z=0-9-]*)?$/.test(valor) ? valor : "/admin";
+  return typeof valor === "string" && /^\/agenda(\?[a-z=0-9-]*)?$/.test(valor) ? valor : "/agenda";
 }
 
 // ---------- Estilos y componentes ----------
@@ -269,7 +269,7 @@ function paginaLogin(error = "") {
        <img src="${LOGO_VERDE_PNG}" alt="Diego Seguel" width="960" height="320" style="display:block;width:100%;height:auto;border-radius:18px 18px 0 0">
        <div class="card" style="padding:24px;box-sizing:border-box;margin:0;border-radius:0 0 18px 18px">
          <h1 class="titulo" style="margin:0 0 16px;text-align:center">Administración</h1>
-         <form method="POST" action="/admin/login" style="display:grid;gap:12px">
+         <form method="POST" action="/agenda/login" style="display:grid;gap:12px">
            <div style="position:relative">
              <input type="password" id="claveAcceso" name="clave" placeholder="Clave de acceso" required autofocus autocomplete="current-password"
                style="width:100%;box-sizing:border-box;padding:12px 48px 12px 12px;border-radius:10px;border:1.5px solid #dce4d7;font:inherit;font-size:16px">
@@ -324,7 +324,7 @@ function formConfirmar({ accion, id, volver, titulo, texto, boton, etiqueta, ico
 
 function botonesReserva(r, volver) {
   const anular = formConfirmar({
-    accion: "/admin/anular",
+    accion: "/agenda/anular",
     id: r.id,
     volver,
     titulo: "¿Estás seguro de continuar?",
@@ -334,7 +334,7 @@ function botonesReserva(r, volver) {
     clase: "btn-peligro",
   });
   const recordar = formConfirmar({
-    accion: "/admin/recordar",
+    accion: "/agenda/recordar",
     id: r.id,
     volver,
     titulo: "¿Enviar recordatorio?",
@@ -411,7 +411,7 @@ function paginaPanel(reservas, { lunes, todo = false, hoy, resumen }) {
   const domingo = sumarDias(lunes, 6);
   const anterior = sumarDias(lunes, -7);
   const siguiente = sumarDias(lunes, 7);
-  const volver = todo ? "/admin?vista=todo" : `/admin?semana=${lunes}`;
+  const volver = todo ? "/agenda?vista=todo" : `/agenda?semana=${lunes}`;
   const grupos = gruposPorDia(reservas);
   const servicios = [...new Set(reservas.map((r) => r.servicio))].sort();
 
@@ -448,10 +448,10 @@ function paginaPanel(reservas, { lunes, todo = false, hoy, resumen }) {
   const semana = todo
     ? ""
     : `<div class="semana">
-         <a class="btn-circulo" href="/admin?semana=${anterior}" aria-label="Semana anterior">${ICONO.anterior}</a>
+         <a class="btn-circulo" href="/agenda?semana=${anterior}" aria-label="Semana anterior">${ICONO.anterior}</a>
          <span>${escapeHtml(rangoSemana(lunes, domingo))}</span>
-         <a class="btn-circulo" href="/admin?semana=${siguiente}" aria-label="Semana siguiente">${ICONO.siguiente}</a>
-         <a class="btn-hoy" href="/admin">Hoy</a>
+         <a class="btn-circulo" href="/agenda?semana=${siguiente}" aria-label="Semana siguiente">${ICONO.siguiente}</a>
+         <a class="btn-hoy" href="/agenda">Hoy</a>
        </div>`;
 
   const cuerpoReservas = `
@@ -464,8 +464,8 @@ function paginaPanel(reservas, { lunes, todo = false, hoy, resumen }) {
 
        <div class="barra">
          <div class="segmento">
-           <a href="/admin?vista=todo" class="${todo ? "activo" : ""}">Próximos ${reservas.length}</a>
-           <a href="/admin" class="${todo ? "" : "activo"}">Por semana</a>
+           <a href="/agenda?vista=todo" class="${todo ? "activo" : ""}">Próximos ${reservas.length}</a>
+           <a href="/agenda" class="${todo ? "" : "activo"}">Por semana</a>
          </div>
          ${semana}
          <label class="buscador">${ICONO.buscar}
@@ -493,12 +493,12 @@ function paginaAdmin({ pestana, titulo, subtitulo, cuerpo }) {
     "Agenda · Diego",
     `<header>
        <div class="marca"><span class="logo">${ICONO.logo}</span> Diego Seguel · Agenda</div>
-       <form method="POST" action="/admin/salir"><button type="submit">Cerrar sesión</button></form>
+       <form method="POST" action="/agenda/salir"><button type="submit">Cerrar sesión</button></form>
      </header>
      <main>
        <nav class="pestanas" aria-label="Secciones del panel">
-         <a href="/admin" class="${pestana === "reservas" ? "activo" : ""}">Reservas</a>
-         <a href="/admin?tab=servicios" class="${pestana === "servicios" ? "activo" : ""}">Servicios</a>
+         <a href="/agenda" class="${pestana === "reservas" ? "activo" : ""}">Reservas</a>
+         <a href="/agenda?tab=servicios" class="${pestana === "servicios" ? "activo" : ""}">Servicios</a>
        </nav>
        <h1 class="titulo">${escapeHtml(titulo)}</h1>
        <p class="subtitulo">${escapeHtml(subtitulo)}</p>
@@ -579,9 +579,9 @@ function valoresDesde(s) {
 
 function filaServicio(s) {
   const eliminar = formConfirmar({
-    accion: "/admin/servicios/eliminar",
+    accion: "/agenda/servicios/eliminar",
     id: s.id,
-    volver: "/admin?tab=servicios",
+    volver: "/agenda?tab=servicios",
     titulo: "¿Eliminar servicio?",
     texto: `Se eliminará «${s.nombre}» del sitio y de las opciones al reservar. Las reservas ya hechas no cambian.`,
     boton: "Eliminar",
@@ -594,7 +594,7 @@ function filaServicio(s) {
     <td>${Number(s.duracion_minutos)} min</td>
     <td>${escapeHtml(formatearPrecio(s.precio))}</td>
     <td><div class="acciones">
-      <a class="btn-pill" href="/admin?tab=servicios&accion=editar&id=${Number(s.id)}">Editar</a>
+      <a class="btn-pill" href="/agenda?tab=servicios&accion=editar&id=${Number(s.id)}">Editar</a>
       ${eliminar}
     </div></td>
   </tr>`;
@@ -613,7 +613,7 @@ function paginaListaServicios(servicios) {
     titulo: "Servicios",
     subtitulo: "Lo que ven los clientes en el sitio y las opciones al reservar.",
     cuerpo: `<div class="barra">
-               <a class="btn-pill btn-primario-admin" href="/admin?tab=servicios&accion=nuevo">Agregar servicio</a>
+               <a class="btn-pill btn-primario-admin" href="/agenda?tab=servicios&accion=nuevo">Agregar servicio</a>
              </div>
              <div class="card">${contenido}</div>`,
   });
@@ -634,7 +634,7 @@ function paginaFormServicio({ id = null, valores, errores = [], ocupados = {} })
     subtitulo: "Los cambios se ven en el sitio al publicarse.",
     cuerpo: `<div class="card form-servicio">
         ${bloqueErrores}
-        <form method="POST" action="/admin/servicios/guardar" class="form-grid">
+        <form method="POST" action="/agenda/servicios/guardar" class="form-grid">
           ${id ? `<input type="hidden" name="id" value="${Number(id)}">` : ""}
           <label class="campo-form">Nombre
             <input name="nombre" required maxlength="80" value="${escapeHtml(v.nombre)}">
@@ -666,7 +666,7 @@ function paginaFormServicio({ id = null, valores, errores = [], ocupados = {} })
             <textarea name="descripcion" rows="5" maxlength="1000">${escapeHtml(v.descripcion)}</textarea>
           </label>
           <div class="acciones-form">
-            <a class="btn-pill" href="/admin?tab=servicios">Cancelar</a>
+            <a class="btn-pill" href="/agenda?tab=servicios">Cancelar</a>
             <button type="submit" class="btn-pill btn-primario-admin">Guardar</button>
           </div>
         </form>
@@ -745,7 +745,7 @@ export async function rutaAdmin(request, env, url) {
   const metodo = request.method;
   const ruta = url.pathname;
 
-  if (ruta === "/admin" && metodo === "GET") {
+  if (ruta === "/agenda" && metodo === "GET") {
     if (!(await haySesion(request, env))) return respuestaHtml(paginaLogin());
 
     if (url.searchParams.get("tab") === "servicios") {
@@ -753,7 +753,7 @@ export async function rutaAdmin(request, env, url) {
       if (accion === "nuevo") return respuestaHtml(paginaFormServicio({ valores: VALORES_NUEVOS, ocupados: await iconosOcupados(env) }));
       if (accion === "editar") {
         const servicio = await obtenerServicio(env, Number(url.searchParams.get("id")));
-        if (!servicio) return redirigir("/admin?tab=servicios");
+        if (!servicio) return redirigir("/agenda?tab=servicios");
         return respuestaHtml(paginaFormServicio({ id: servicio.id, valores: valoresDesde(servicio), ocupados: await iconosOcupados(env, servicio.id) }));
       }
       return respuestaHtml(paginaListaServicios(await listarServicios(env)));
@@ -775,8 +775,8 @@ export async function rutaAdmin(request, env, url) {
     return respuestaHtml(paginaPanel(reservas, { lunes, hoy, resumen }));
   }
 
-  if (ruta === "/admin/servicios/guardar" && metodo === "POST") {
-    if (!(await haySesion(request, env))) return redirigir("/admin");
+  if (ruta === "/agenda/servicios/guardar" && metodo === "POST") {
+    if (!(await haySesion(request, env))) return redirigir("/agenda");
     const form = await request.formData();
     const idTexto = String(form.get("id") ?? "");
     const id = /^\d+$/.test(idTexto) ? Number(idTexto) : null;
@@ -806,18 +806,18 @@ export async function rutaAdmin(request, env, url) {
       }
       throw err;
     }
-    return redirigir("/admin?tab=servicios");
+    return redirigir("/agenda?tab=servicios");
   }
 
-  if (ruta === "/admin/servicios/eliminar" && metodo === "POST") {
-    if (!(await haySesion(request, env))) return redirigir("/admin");
+  if (ruta === "/agenda/servicios/eliminar" && metodo === "POST") {
+    if (!(await haySesion(request, env))) return redirigir("/agenda");
     const form = await request.formData();
     const id = Number(form.get("id"));
     if (Number.isInteger(id) && id > 0) await eliminarServicio(env, id);
     return redirigir(volverSeguro(form.get("volver")));
   }
 
-  if (ruta === "/admin/login" && metodo === "POST") {
+  if (ruta === "/agenda/login" && metodo === "POST") {
     if (!env.ADMIN_PASSWORD) return respuestaHtml(paginaLogin("La clave de administración no está configurada."), 500);
     const form = await request.formData();
     const clave = String(form.get("clave") ?? "");
@@ -826,17 +826,17 @@ export async function rutaAdmin(request, env, url) {
     }
     const sesion = await firmarSesion(env.ADMIN_PASSWORD);
     return redirigir(
-      "/admin",
-      `${NOMBRE_COOKIE}=${sesion}; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=${DURACION_SESION_MS / 1000}`
+      "/agenda",
+      `${NOMBRE_COOKIE}=${sesion}; Path=/agenda; HttpOnly; Secure; SameSite=Strict; Max-Age=${DURACION_SESION_MS / 1000}`
     );
   }
 
-  if (ruta === "/admin/salir" && metodo === "POST") {
-    return redirigir("/admin", `${NOMBRE_COOKIE}=; Path=/admin; HttpOnly; Secure; SameSite=Strict; Max-Age=0`);
+  if (ruta === "/agenda/salir" && metodo === "POST") {
+    return redirigir("/agenda", `${NOMBRE_COOKIE}=; Path=/agenda; HttpOnly; Secure; SameSite=Strict; Max-Age=0`);
   }
 
-  if (ruta === "/admin/anular" && metodo === "POST") {
-    if (!(await haySesion(request, env))) return redirigir("/admin");
+  if (ruta === "/agenda/anular" && metodo === "POST") {
+    if (!(await haySesion(request, env))) return redirigir("/agenda");
     const form = await request.formData();
     const id = Number(form.get("id"));
     if (Number.isInteger(id) && id > 0) {
@@ -853,8 +853,8 @@ export async function rutaAdmin(request, env, url) {
     return redirigir(volverSeguro(form.get("volver")));
   }
 
-  if (ruta === "/admin/recordar" && metodo === "POST") {
-    if (!(await haySesion(request, env))) return redirigir("/admin");
+  if (ruta === "/agenda/recordar" && metodo === "POST") {
+    if (!(await haySesion(request, env))) return redirigir("/agenda");
     const form = await request.formData();
     const id = Number(form.get("id"));
     if (Number.isInteger(id) && id > 0) await enviarRecordatorioManual(env, id);
