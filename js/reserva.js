@@ -131,6 +131,20 @@ document.addEventListener("DOMContentLoaded", () => {
     modal.hidden = false;
     document.body.style.overflow = "hidden";
     inputFecha.min = fechaMinimaLocal();
+    // Recupera lo escrito antes de una actualización (solo rellena campos vacíos).
+    const borrador = leerBorrador();
+    if (!form.nombre.value && borrador.nombre) form.nombre.value = borrador.nombre;
+    if (!form.telefono.value && borrador.telefono) form.telefono.value = borrador.telefono;
+    if (!form.email.value && borrador.email) form.email.value = borrador.email;
+    if (!inputFecha.value && borrador.fecha && borrador.fecha >= fechaMinimaLocal()) {
+      inputFecha.value = borrador.fecha;
+      cargarHoras(borrador.fecha);
+    }
+    if (!form.servicio.value && borrador.servicio) {
+      form.servicio.value = borrador.servicio;
+      form.servicio.dispatchEvent(new Event("change"));
+    }
+    actualizarBoton();
     form.querySelector("input[name='nombre']").focus();
   };
 
@@ -210,6 +224,37 @@ document.addEventListener("DOMContentLoaded", () => {
     abrir();
   });
 
+  // Borrador: guarda lo escrito en esta pestaña para que no se pierda si la página se actualiza.
+  const CLAVE_BORRADOR = "reservaBorrador";
+  const leerBorrador = () => {
+    try {
+      return JSON.parse(sessionStorage.getItem(CLAVE_BORRADOR) || "{}");
+    } catch {
+      return {};
+    }
+  };
+  const guardarBorrador = () => {
+    try {
+      sessionStorage.setItem(
+        CLAVE_BORRADOR,
+        JSON.stringify({
+          nombre: form.nombre.value,
+          telefono: form.telefono.value,
+          email: form.email.value,
+          fecha: inputFecha.value,
+          servicio: form.servicio.value,
+        })
+      );
+    } catch {}
+  };
+  const borrarBorrador = () => {
+    try {
+      sessionStorage.removeItem(CLAVE_BORRADOR);
+    } catch {}
+  };
+  form.addEventListener("input", guardarBorrador);
+  form.addEventListener("change", guardarBorrador);
+
   // Cerrar: botón X, fondo oscuro o tecla Escape
   modal.querySelectorAll("[data-cerrar-reserva]").forEach((el) => el.addEventListener("click", cerrar));
   document.addEventListener("keydown", (e) => {
@@ -284,6 +329,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
         form.reset();
         inputFecha.value = "";
+        borrarBorrador();
         limpiarHoras("Elige una fecha para ver los horarios.");
       } else if (res.status === 409) {
         mostrarMensaje("");

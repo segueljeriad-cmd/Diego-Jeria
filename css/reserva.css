@@ -337,3 +337,9 @@
   font-weight: 700;
   color: var(--color-primary);
 }
+
+/* Calendario nativo de fecha: mismos colores de la marca y tema claro en cualquier navegador */
+input[type="date"] {
+  color-scheme: light;
+  accent-color: var(--color-primary);
+}
