@@ -372,6 +372,9 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   border-radius: 50% 50% 16px 16px / 38% 38% 16px 16px;
 }
 
+/* PRUEBA: foto en blanco y negro (quitar esta línea para volver al color) */
+.foto-recorte img { filter: grayscale(100%); }
+
 .foto-recorte img {
   display: block;
   width: 100%;
