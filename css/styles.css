@@ -331,6 +331,116 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 
 .stat-card:hover { transform: translateY(-6px) rotate(-0.5deg); }
 
+.about-foto {
+  position: relative;
+  margin: 0;
+  justify-self: center;
+  width: 100%;
+  max-width: 340px;
+}
+
+/* Bloque verde suave detrás, desplazado hacia la derecha y abajo */
+.about-foto::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: 20px;
+  right: -20px;
+  bottom: -14px;
+  background: #dce4d7;
+  border-radius: 50% 50% 22px 22px / 38% 38% 22px 22px;
+  z-index: 0;
+}
+
+/* Contorno fino con aire interior, con forma de arco */
+.foto-arco {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 344 / 446;
+  padding: 11px;
+  border: 1px solid #dce4d7;
+  border-radius: 50% 50% 24px 24px / 38% 38% 24px 24px;
+  background: #fafbf8;
+}
+
+.foto-recorte {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 50% 50% 16px 16px / 38% 38% 16px 16px;
+}
+
+.foto-recorte img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.foto-tagline {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 30px 0 0;
+  font-size: 12px;
+  letter-spacing: 2.5px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  color: #626661;
+}
+
+.foto-tagline::before {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: #626661;
+}
+
+.about-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 80px;
+  border-top: 1px solid #dce4d7;
+  border-bottom: 1px solid #dce4d7;
+}
+
+.stat-item {
+  padding: 26px 28px;
+}
+
+.stat-item + .stat-item {
+  border-left: 1px solid #dce4d7;
+}
+
+.stat-item p {
+  margin: 0;
+  color: var(--color-primary);
+}
+
+.stat-num {
+  font-family: var(--font-head);
+  font-size: 48px;
+  line-height: 1;
+  color: var(--color-primary);
+}
+
+.stat-unidad {
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.stat-desc {
+  display: block;
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
 .stat-card-alt {
   background: linear-gradient(135deg, var(--color-teal), #22382b);
   margin-left: 50px;
@@ -682,6 +792,10 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 }
 
 @media (max-width: 760px) {
+  /* En celular no se muestran la foto ni la franja de años */
+  .about-visual,
+  .about-stats { display: none; }
+
   .section { padding: 80px 0; }
 
   /* Móvil: dos servicios uno al lado del otro */
