@@ -96,7 +96,7 @@ export function validarReserva(datos, ahora = new Date(), opciones = {}) {
     errores.push("Nombre inválido");
   }
 
-  if (datos?.politicaAceptada !== true) {
+  if (!opciones.omitirPolitica && datos?.politicaAceptada !== true) {
     errores.push("Debes aceptar la Política de privacidad para agendar");
   }
 

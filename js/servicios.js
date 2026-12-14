@@ -117,7 +117,7 @@ function iniciarVentanaServicio() {
     servicioActual = tarjeta.dataset.servicio;
     titulo.textContent = servicioActual;
     descripcion.textContent = tarjeta.dataset.descripcion || "Descripción próximamente.";
-    duracion.textContent = `${tarjeta.dataset.duracion} minutos`;
+    duracion.textContent = `${tarjeta.dataset.duracion} minutos (aproximadamente)`;
     precio.textContent = tarjeta.dataset.precio;
     modal.hidden = false;
     document.body.style.overflow = "hidden";
