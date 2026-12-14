@@ -11,7 +11,7 @@ import { crearEventoCalendario } from "./calendario.js";
 export async function guardarReserva(env, datos, opciones = {}) {
   const nombreServicio = typeof datos?.servicio === "string" ? datos.servicio.trim() : "";
   const duracion = await duracionDeServicio(env, nombreServicio);
-  const { errores } = validarReserva(datos, new Date(), { emailOpcional: opciones.emailOpcional === true, sinAnticipo: opciones.sinAnticipo === true });
+  const { errores } = validarReserva(datos, new Date(), { emailOpcional: opciones.emailOpcional === true, sinAnticipo: opciones.sinAnticipo === true, omitirPolitica: opciones.omitirPolitica === true });
   if (duracion === null && !errores.includes("Servicio inválido")) errores.push("Servicio inválido");
   if (errores.length) return { status: 400, cuerpo: { error: "Datos inválidos", detalles: errores } };
 
@@ -29,9 +29,9 @@ export async function guardarReserva(env, datos, opciones = {}) {
   try {
     await env.DB
       .prepare(
-        "INSERT INTO reservas (fecha, hora, nombre, telefono, email, servicio, token, politica_aceptada_en, ofertas) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), ?)"
+        "INSERT INTO reservas (fecha, hora, nombre, telefono, email, servicio, token, politica_aceptada_en, ofertas) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
       )
-      .bind(reserva.fecha, reserva.hora, reserva.nombre, telefono, email || null, reserva.servicio, token, datos.ofertas === true ? 1 : 0)
+      .bind(reserva.fecha, reserva.hora, reserva.nombre, telefono, email || null, reserva.servicio, token, opciones.omitirPolitica ? null : new Date().toISOString().slice(0, 19).replace("T", " "), datos.ofertas === true ? 1 : 0)
       .run();
   } catch (err) {
     // El índice único de reservas activas rechaza un horario ya tomado.

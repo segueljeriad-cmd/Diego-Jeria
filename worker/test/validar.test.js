@@ -109,3 +109,7 @@ test("exige aceptar la Política de privacidad para agendar", () => {
   assert.equal(r.ok, false);
   assert.ok(r.errores.includes("Debes aceptar la Política de privacidad para agendar"));
 });
+
+test("el panel puede agendar sin la casilla de política (omitirPolitica)", () => {
+  assert.equal(validarReserva({ ...reservaBase, politicaAceptada: false }, AHORA, { omitirPolitica: true }).ok, true);
+});

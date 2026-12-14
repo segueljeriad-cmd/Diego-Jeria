@@ -3,6 +3,7 @@
 import { escapeHtml, formatearFecha, formatearFechaConDia, nombreParaCorreo, textoRecordatorio, htmlRecordatorio, DIRECCION } from "./correos.js";
 import { hoyEnChile, enviarCorreo } from "./recordatorios.js";
 import { enlaceConfirmar } from "./anular.js";
+import { obtenerClientes, csvClientes, cuerpoClientes, obtenerPorEliminar, eliminarPorEliminar, csvRespaldo, bloqueEliminacion } from "./clientes.js";
 import { borrarEventoCalendario } from "./calendario.js";
 import { ICONOS, svgIcono } from "./iconos.js";
 import { formatearNombre, esFechaValida, horasDelDia } from "./validar.js";
@@ -190,6 +191,12 @@ const ESTILOS = `
   .tarjeta-acciones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
   @media (max-width: 900px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+  /* En celular se oculta la barra de desplazamiento; el contenido sigue deslizándose. */
+  @media (max-width: 720px) {
+    html, body, .scroll, .card, .tabla-clientes { scrollbar-width: none; -ms-overflow-style: none; }
+    html::-webkit-scrollbar, body::-webkit-scrollbar, .scroll::-webkit-scrollbar, .card::-webkit-scrollbar { display: none; }
+  }
+
   @media (max-width: 720px) {
     .lista-tabla { display: none; }
     .lista-tarjetas { display: block; }
@@ -520,6 +527,7 @@ function paginaAdmin({ pestana, titulo, subtitulo, cuerpo }) {
        <nav class="pestanas" aria-label="Secciones del panel">
          <a href="/agenda" class="${pestana === "reservas" ? "activo" : ""}">Reservas</a>
          <a href="/agenda?tab=servicios" class="${pestana === "servicios" ? "activo" : ""}">Servicios</a>
+         <a href="/agenda?tab=clientes" class="${pestana === "clientes" ? "activo" : ""}">Clientes</a>
        </nav>
        <h1 class="titulo">${escapeHtml(titulo)}</h1>
        <p class="subtitulo">${escapeHtml(subtitulo)}</p>
@@ -738,42 +746,12 @@ function paginaListaServicios(servicios) {
 
 function paginaFormServicio({ id = null, valores, errores = [], ocupados = {} }) {
   const v = valores;
+  const bloqueErrores = errores.length
+    ? `<div class="errores">${errores.map((e) => `<p>${escapeHtml(e)}</p>`).join("")}</div>`
+    : "";
   const opcionesCategoria = CATEGORIAS
     .map((c) => `<option value="${c}" ${v.categoria === c ? "selected" : ""}>${escapeHtml(CATEGORIA_TEXTO[c])}</option>`)
     .join("");
-  const tituloAviso = mensaje ? "Hora agregada" : "No se pudo agregar la hora";
-  const textoAviso = mensaje
-    ? `<p>${escapeHtml(mensaje)}</p>`
-    : errores.map((e) => `<p>${escapeHtml(e)}</p>`).join("");
-  // Mismo diseño de ventana que el sitio público (modal-aviso), centrada sobre el formulario.
-  const dialogo = mensaje || errores.length
-    ? `<dialog id="modal-hora" class="modal-hora">
-        <button type="button" class="modal-hora-x" data-cerrar-hora aria-label="Cerrar">×</button>
-        <h2>${tituloAviso}</h2>
-        <div class="modal-hora-texto">${textoAviso}</div>
-        <button type="button" class="modal-hora-cerrar" data-cerrar-hora>Entendido</button>
-      </dialog>
-      <style>
-        .modal-hora { position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 300; border: none; border-radius: 20px; padding: 28px 26px 24px; max-width: 380px; width: calc(100% - 40px); box-shadow: 0 12px 32px rgba(46,71,54,0.18); color: #1f2421; font-family: Georgia, 'Times New Roman', serif; background: #ffffff; }
-        .modal-hora::backdrop { background: rgba(31,36,33,0.55); backdrop-filter: blur(3px); }
-        .modal-hora h2 { margin: 0 0 10px; text-align: center; font-size: 1.5rem; color: #2f8f5b; }
-        .modal-hora-texto { margin: 0 0 22px; text-align: center; color: #626661; line-height: 1.6; }
-        .modal-hora-texto p { margin: 0 0 8px; }
-        .modal-hora-x { position: absolute; top: 12px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent; font-size: 1.6rem; line-height: 1; color: #1f2421; cursor: pointer; }
-        .modal-hora-x:hover { background: #eef1e6; }
-        .modal-hora-cerrar { width: 100%; border: none; border-radius: 999px; padding: 12px; background: #c86446; color: #ffffff; font: inherit; font-weight: bold; cursor: pointer; }
-        .modal-hora-cerrar:hover { background: #2e4736; }
-      </style>
-      <script>
-        (function () {
-          var m = document.getElementById("modal-hora");
-          m.showModal();
-          m.querySelectorAll("[data-cerrar-hora]").forEach(function (b) {
-            b.addEventListener("click", function () { m.close(); });
-          });
-        })();
-      </script>`
-    : "";
 
   return paginaAdmin({
     pestana: "servicios",
@@ -892,8 +870,58 @@ export async function rutaAdmin(request, env, url) {
   const metodo = request.method;
   const ruta = url.pathname;
 
+  if (ruta === "/agenda/clientes/respaldo.csv" && metodo === "GET") {
+    if (!(await haySesion(request, env))) return redirigir("/agenda");
+    const filas = await obtenerPorEliminar(env);
+    return new Response(csvRespaldo(filas), {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": "attachment; filename=\"respaldo-clientes-antes-de-eliminar.csv\"",
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
+  if (ruta === "/agenda/clientes/eliminar" && metodo === "POST") {
+    if (!(await haySesion(request, env))) return redirigir("/agenda");
+    const form = await request.formData();
+    if (form.get("respaldo") !== "on" || form.get("confirmo") !== "on") {
+      return redirigir("/agenda?tab=clientes&error=confirmacion");
+    }
+    const eliminados = await eliminarPorEliminar(env);
+    return redirigir("/agenda?tab=clientes&eliminados=" + eliminados);
+  }
+
+  if (ruta === "/agenda/clientes.csv" && metodo === "GET") {
+    if (!(await haySesion(request, env))) return redirigir("/agenda");
+    const filas = await obtenerClientes(env);
+    return new Response(csvClientes(filas), {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": "attachment; filename=\"clientes-diego-seguel.csv\"",
+        "Cache-Control": "no-store",
+      },
+    });
+  }
+
   if (ruta === "/agenda" && metodo === "GET") {
     if (!(await haySesion(request, env))) return respuestaHtml(paginaLogin());
+
+    if (url.searchParams.get("tab") === "clientes") {
+      const filas = await obtenerClientes(env);
+      return respuestaHtml(
+        paginaAdmin({
+          pestana: "clientes",
+          titulo: "Clientes",
+          subtitulo: "Quiénes reservaron, qué servicio contrataron y cuál se pide más. Se descarga en Excel.",
+          cuerpo:
+            bloqueEliminacion(await obtenerPorEliminar(env), {
+              eliminados: url.searchParams.has("eliminados") ? Number(url.searchParams.get("eliminados")) : undefined,
+              error: url.searchParams.get("error") ?? undefined,
+            }) + cuerpoClientes(filas, Number(url.searchParams.get("pagina")) || 1),
+        })
+      );
+    }
 
     if (url.searchParams.get("accion") === "nueva-hora") {
       return respuestaHtml(paginaFormHora({ valores: VALORES_HORA_VACIOS, servicios: await listarServicios(env) }));
@@ -949,10 +977,8 @@ export async function rutaAdmin(request, env, url) {
       telefono: digitosTelefono ? "+569" + digitosTelefono : "",
       telefonoDigitos: formatearDigitos(digitosTelefono),
       email: String(form.get("email") ?? "").trim(),
-      politicaAceptada: form.get("politica") === "on",
-      ofertas: form.get("ofertas") === "on",
     };
-    const { status, cuerpo } = await guardarReserva(env, valores, { sinAnticipo: true });
+    const { status, cuerpo } = await guardarReserva(env, valores, { sinAnticipo: true, omitirPolitica: true });
     const servicios = await listarServicios(env);
     if (status === 201) {
       return respuestaHtml(
@@ -1120,6 +1146,39 @@ function paginaFormOficina({ reserva, volver }) {
 }
 
 function paginaFormHora({ valores, servicios, horas = [], errores = [], mensaje = "" }) {
+  const tituloAviso = mensaje ? "Hora agregada" : "No se pudo agregar la hora";
+  const textoAviso = mensaje
+    ? `<p>${escapeHtml(mensaje)}</p>`
+    : errores.map((e) => `<p>${escapeHtml(e)}</p>`).join("");
+  // Mismo diseño de ventana que el sitio público (modal-aviso), centrada sobre el formulario.
+  const dialogo = mensaje || errores.length
+    ? `<dialog id="modal-hora" class="modal-hora">
+        <button type="button" class="modal-hora-x" data-cerrar-hora aria-label="Cerrar">×</button>
+        <h2>${tituloAviso}</h2>
+        <div class="modal-hora-texto">${textoAviso}</div>
+        <button type="button" class="modal-hora-cerrar" data-cerrar-hora>Entendido</button>
+      </dialog>
+      <style>
+        .modal-hora { position: fixed; inset: 0; margin: auto; height: fit-content; z-index: 300; border: none; border-radius: 20px; padding: 28px 26px 24px; max-width: 380px; width: calc(100% - 40px); box-shadow: 0 12px 32px rgba(46,71,54,0.18); color: #1f2421; font-family: Georgia, 'Times New Roman', serif; background: #ffffff; }
+        .modal-hora::backdrop { background: rgba(31,36,33,0.55); backdrop-filter: blur(3px); }
+        .modal-hora h2 { margin: 0 0 10px; text-align: center; font-size: 1.5rem; color: #2f8f5b; }
+        .modal-hora-texto { margin: 0 0 22px; text-align: center; color: #626661; line-height: 1.6; }
+        .modal-hora-texto p { margin: 0 0 8px; }
+        .modal-hora-x { position: absolute; top: 12px; right: 14px; width: 36px; height: 36px; border-radius: 50%; border: none; background: transparent; font-size: 1.6rem; line-height: 1; color: #1f2421; cursor: pointer; }
+        .modal-hora-x:hover { background: #eef1e6; }
+        .modal-hora-cerrar { width: 100%; border: none; border-radius: 999px; padding: 12px; background: #c86446; color: #ffffff; font: inherit; font-weight: bold; cursor: pointer; }
+        .modal-hora-cerrar:hover { background: #2e4736; }
+      </style>
+      <script>
+        (function () {
+          var m = document.getElementById("modal-hora");
+          m.showModal();
+          m.querySelectorAll("[data-cerrar-hora]").forEach(function (b) {
+            b.addEventListener("click", function () { m.close(); });
+          });
+        })();
+      </script>`
+    : "";
   const opcionesHora = horas.length
     ? horas.map((h) => `<option value="${h}" ${valores.hora === h ? "selected" : ""}>${h} hrs</option>`).join("")
     : `<option value="">${valores.fecha ? "Sin horas disponibles" : "Elige una fecha primero"}</option>`;
@@ -1160,16 +1219,6 @@ function paginaFormHora({ valores, servicios, horas = [], errores = [], mensaje 
           <label class="campo-form">Correo
             <input type="email" name="email" required maxlength="254" placeholder="cliente@correo.com" autocomplete="off" pattern="[A-Za-z0-9][A-Za-z0-9_%+\\-]*(\\.[A-Za-z0-9_%+\\-]+)*@[A-Za-z0-9]([A-Za-z0-9\\-]*[A-Za-z0-9])?(\\.[A-Za-z0-9]([A-Za-z0-9\\-]*[A-Za-z0-9])?)*\\.[A-Za-z]{2,}" title="Escribe un correo válido, por ejemplo cliente@correo.com" value="${escapeHtml(valores.email)}">
           </label>
-          <div style="grid-column:1/-1;display:grid;gap:10px">
-            <label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:0.92rem">
-              <input type="checkbox" name="politica" required ${valores.politicaAceptada ? "checked" : ""} style="margin-top:3px">
-              <span>He leído y acepto la <a href="https://www.diegoseguel.cl/privacidad.html" target="_blank" rel="noopener noreferrer">Política de Privacidad</a></span>
-            </label>
-            <label style="display:flex;gap:10px;align-items:flex-start;font-size:0.92rem">
-              <input type="checkbox" name="ofertas" ${valores.ofertas ? "checked" : ""} style="margin-top:3px">
-              <span>Quiero recibir ofertas especiales sobre los servicios (opcional)</span>
-            </label>
-          </div>
           <div style="grid-column:1/-1;display:flex;gap:12px;justify-content:flex-end">
             <a class="btn-pill" href="/agenda">Volver</a>
             <button type="submit" class="btn-pill btn-primario-admin">Agregar hora</button>
