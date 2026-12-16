@@ -134,6 +134,9 @@ const ESTILOS = `
   [hidden] { display: none !important; }
   body { margin: 0; font-family: 'DM Sans', system-ui, Arial, sans-serif; background: #fafbf8; color: #1f2421; }
   h1, h2, h3 { font-family: 'Fraunces', Georgia, 'Times New Roman', serif; font-weight: 500; }
+  .zona-imagen { position: relative; border: 1.5px dashed #94b08e; border-radius: 12px; padding: 16px; background: #fafbf8; color: #626661; font-size: 14px; }
+  .zona-imagen.arrastrando { border-color: #2e4736; background: #dce4d7; }
+  .zona-imagen input[type=file] { display: block; margin-bottom: 8px; }
   header { background: #2e4736; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .marca { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 16px; }
   .logo { width: 28px; height: 28px; border-radius: 8px; background: #94b08e; display: grid; place-items: center; }
@@ -764,6 +767,7 @@ function paginaFormServicio({ id = null, valores, errores = [], ocupados = {} })
     titulo: id ? "Editar servicio" : "Nuevo servicio",
     subtitulo: "Los cambios se ven en el sitio al publicarse.",
     cuerpo: `<div class="card form-servicio">
+        <a class="btn-pill" href="/agenda?tab=servicios" style="margin-bottom:16px">← Volver a servicios</a>
         ${bloqueErrores}
         <form method="POST" action="/agenda/servicios/guardar" class="form-grid" enctype="multipart/form-data">
           ${id ? `<input type="hidden" name="id" value="${Number(id)}">` : ""}
@@ -796,14 +800,41 @@ function paginaFormServicio({ id = null, valores, errores = [], ocupados = {} })
           <fieldset class="campo-form ancho">
             <legend>Imagen del servicio</legend>
             ${v.tieneImagen && id ? `<div style="display:flex;align-items:center;gap:14px;margin-bottom:10px"><img src="/servicios/imagen/${Number(id)}" alt="Imagen actual" style="width:120px;height:90px;object-fit:cover;border-radius:12px"><label><input type="checkbox" name="quitar_imagen" value="on"> Quitar imagen actual</label></div>` : ""}
-            <input type="file" name="imagen" accept="image/jpeg,image/png,image/webp">
+            <div id="zona-imagen" class="zona-imagen">
+              <input type="file" id="input-imagen" name="imagen" accept="image/jpeg,image/png,image/webp">
+              <span id="nombre-imagen">Arrastra una imagen aquí o elige un archivo</span>
+            </div>
             <small>JPG, PNG o WebP, máximo 400 KB. Sin imagen, el servicio usa la foto del sitio o solo su ícono.</small>
+            <script>
+              (function () {
+                var zona = document.getElementById("zona-imagen");
+                var input = document.getElementById("input-imagen");
+                var nombre = document.getElementById("nombre-imagen");
+                if (!zona || !input) return;
+                function mostrar() {
+                  nombre.textContent = input.files && input.files.length ? input.files[0].name : "Arrastra una imagen aquí o elige un archivo";
+                }
+                input.addEventListener("change", mostrar);
+                ["dragenter", "dragover"].forEach(function (t) {
+                  zona.addEventListener(t, function (e) { e.preventDefault(); zona.classList.add("arrastrando"); });
+                });
+                ["dragleave", "drop"].forEach(function (t) {
+                  zona.addEventListener(t, function (e) { e.preventDefault(); zona.classList.remove("arrastrando"); });
+                });
+                zona.addEventListener("drop", function (e) {
+                  if (e.dataTransfer && e.dataTransfer.files.length) {
+                    input.files = e.dataTransfer.files;
+                    mostrar();
+                  }
+                });
+              })();
+            </script>
           </fieldset>
           <label class="campo-form ancho">Descripción
             <textarea name="descripcion" rows="5" maxlength="1000">${escapeHtml(v.descripcion)}</textarea>
           </label>
           <div class="acciones-form">
-            <a class="btn-pill" href="/agenda?tab=servicios">Cancelar</a>
+            <a class="btn-pill" href="/agenda?tab=servicios">Volver</a>
             <button type="submit" class="btn-pill btn-primario-admin">Guardar</button>
           </div>
         </form>

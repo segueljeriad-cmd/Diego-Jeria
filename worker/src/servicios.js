@@ -107,7 +107,7 @@ export async function guardarServicio(env, id, datos, imagen) {
     if (id) {
       const cambioImagen = imagen === "quitar" ? ", imagen = NULL, imagen_tipo = NULL" : subir ? ", imagen = ?, imagen_tipo = ?" : "";
       const binds = [datos.nombre, datos.categoria, datos.descripcion, datos.precio, datos.duracion, datos.orden, datos.icono];
-      if (subir) binds.push(imagen.bytes, imagen.tipo);
+      if (subir) binds.push(new Uint8Array(imagen.bytes), imagen.tipo);
       binds.push(id);
       await env.DB
         .prepare("UPDATE servicios SET nombre = ?, categoria = ?, descripcion = ?, precio = ?, duracion_minutos = ?, orden = ?, icono = ?" + cambioImagen + " WHERE id = ?")
@@ -120,7 +120,7 @@ export async function guardarServicio(env, id, datos, imagen) {
       if (subir) {
         columnas = ", imagen, imagen_tipo";
         marcas = ", ?, ?";
-        binds.push(imagen.bytes, imagen.tipo);
+        binds.push(new Uint8Array(imagen.bytes), imagen.tipo);
       }
       await env.DB
         .prepare("INSERT INTO servicios (nombre, categoria, descripcion, precio, duracion_minutos, orden, icono" + columnas + ") VALUES (?, ?, ?, ?, ?, ?, ?" + marcas + ")")
