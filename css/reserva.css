@@ -372,3 +372,15 @@ input.campo-invalido::placeholder {
 select.campo-invalido {
   color: #b0553a;
 }
+
+/* Duración y precio del servicio elegido en el formulario de agendar */
+.duracion-reserva {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+.duracion-separador { color: var(--color-muted); }
+.duracion-precio { color: var(--color-dark); font-weight: 700; }

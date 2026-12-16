@@ -132,6 +132,7 @@ const ESTILOS = `
   *, *::before, *::after { box-sizing: border-box; }
   [hidden] { display: none !important; }
   body { margin: 0; font-family: 'DM Sans', system-ui, Arial, sans-serif; background: #fafbf8; color: #1f2421; }
+  h1, h2, h3 { font-family: 'Fraunces', Georgia, 'Times New Roman', serif; font-weight: 500; }
   header { background: #2e4736; color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
   .marca { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 16px; }
   .logo { width: 28px; height: 28px; border-radius: 8px; background: #94b08e; display: grid; place-items: center; }
