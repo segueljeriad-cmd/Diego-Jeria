@@ -112,7 +112,13 @@ export default {
     if (coincideImagen && request.method === "GET") {
       const fila = await obtenerImagen(env, Number(coincideImagen[1]));
       if (!fila?.imagen || !fila.imagen_tipo) return new Response("No encontrada", { status: 404 });
-      return new Response(fila.imagen, {
+      // Imágenes guardadas antes como lista de números separados por comas se convierten a bytes.
+      // D1 puede devolver el binario como lista de números; se convierte a bytes para no servir texto.
+      const bruto = fila.imagen;
+      const cuerpo = typeof bruto === "string"
+        ? Uint8Array.from(bruto.split(",").map(Number))
+        : Array.isArray(bruto) ? Uint8Array.from(bruto) : bruto;
+      return new Response(cuerpo, {
         headers: {
           "Content-Type": fila.imagen_tipo,
           "Cache-Control": "public, max-age=300",
