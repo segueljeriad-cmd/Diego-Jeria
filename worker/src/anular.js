@@ -21,9 +21,9 @@ function pagina(titulo, cuerpo, mostrarSitio = false) {
   <title>${escapeHtml(titulo)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=DM+Sans:wght@400..700&display=swap" rel="stylesheet">
   <style>
-    .marca-nombre { position: relative; display: inline-block; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 40px; font-weight: 500; line-height: 1.1; letter-spacing: 0.5px; }
+    .marca-nombre { position: relative; display: inline-block; font-family: 'Fraunces', Georgia, serif; font-size: 40px; font-weight: 500; line-height: 1.1; letter-spacing: 0.5px; }
     .marca-nombre::after { content: ''; position: absolute; left: 0; bottom: -10px; width: 46px; height: 2px; background: #94b08e; }
     .btn-mantener:hover { background: #dce4d7 !important; }
     .btn-anular:hover { background: #a93226 !important; }
@@ -31,7 +31,7 @@ function pagina(titulo, cuerpo, mostrarSitio = false) {
     .tarjeta-anular { width: 100%; max-width: 460px; }
     .tarjeta-anular-caja { border-radius: 18px; overflow: hidden; box-shadow: 0 12px 32px rgba(46,71,54,0.12); text-align: left; }
     .cuerpo-anular { background: #ffffff; padding: 32px; margin: 0; }
-    .sitio-anular { display: block; margin-top: 20px; text-align: center; font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #2e4736; text-decoration: none; }
+    .sitio-anular { display: block; margin-top: 20px; text-align: center; font-family: 'DM Sans', Arial, sans-serif; font-size: 14px; color: #2e4736; text-decoration: none; }
     @media (max-width: 480px) {
       .marca-nombre { font-size: 32px !important; }
       .cuerpo-anular { padding: 24px 20px; }

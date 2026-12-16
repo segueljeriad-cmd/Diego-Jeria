@@ -15,7 +15,13 @@ function crearElemento(etiqueta, clase, texto) {
   return el;
 }
 
+const ICONO_RELOJ = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+
 function crearTarjeta(s) {
+  // Reiki, Tameana, Desbloqueo, Masaje descontracturante, Piedras calientes, Relajación, Drenaje linfático y Reductivo usan la tarjeta con foto; el resto conserva el diseño original.
+  const foto = FOTOS_SERVICIO.find((f) => f.patron.test(s.nombre ?? ""));
+  if (foto) return crearTarjetaConFoto(s, foto.src);
+
   const tarjeta = document.createElement("article");
   tarjeta.className = "service-card reveal";
   tarjeta.dataset.category = s.categoria;
@@ -37,6 +43,56 @@ function crearTarjeta(s) {
     crearElemento("h3", null, s.nombre),
     crearElemento("p", "service-duracion", `Duración: ${s.duracion} minutos`)
   );
+  return tarjeta;
+}
+
+// Fotos de las tarjetas con imagen.
+const FOTOS_SERVICIO = [
+  { patron: /reiki/i, src: "img/reiki_servicio.jpeg" },
+  { patron: /tameana/i, src: "img/tameana_servicio.jpeg" },
+  { patron: /desbloqueo/i, src: "img/desbloqueo-alineacion.jpeg" },
+  { patron: /descontracturante/i, src: "img/descontracturante.jpeg" },
+  { patron: /piedras/i, src: "img/piedras_calientes.jpeg" },
+  { patron: /relajaci[oó]n/i, src: encodeURI("img/masaje_relajación.jpeg") },
+  { patron: /linf[aá]tico/i, src: "img/masaje_linfatico.jpeg" },
+  { patron: /reductivo/i, src: "img/masaje_reductivo.jpeg" },
+];
+
+// Tarjeta con foto (Reiki y Tameana).
+function crearTarjetaConFoto(s, src) {
+  const tarjeta = document.createElement("article");
+  tarjeta.className = "service-card service-card--foto reveal";
+  tarjeta.dataset.category = s.categoria;
+  tarjeta.dataset.servicio = s.nombre;
+  tarjeta.dataset.descripcion = s.descripcion || "";
+  tarjeta.dataset.precio = s.precioTexto;
+  tarjeta.dataset.duracion = s.duracion;
+  tarjeta.setAttribute("role", "button");
+  tarjeta.tabIndex = 0;
+
+  const media = crearElemento("div", "service-media");
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "";
+  img.loading = "lazy";
+  img.decoding = "async";
+  media.append(img, crearElemento("span", "service-tag", CATEGORIA_ETIQUETA[s.categoria] ?? ""));
+
+  const icono = crearElemento("span", "service-icon");
+  icono.setAttribute("aria-hidden", "true");
+  icono.innerHTML = s.iconoSvg || "";
+
+  const duracion = crearElemento("span", "service-duracion");
+  duracion.innerHTML = ICONO_RELOJ + " " + s.duracion + " min";
+  const meta = crearElemento("div", "service-meta");
+  meta.append(duracion);
+
+  const cuerpo = crearElemento("div", "service-cuerpo");
+  const verDetalle = crearElemento("button", "service-ver", "Ver detalle →");
+  verDetalle.type = "button";
+  cuerpo.append(crearElemento("h3", null, s.nombre), meta, verDetalle);
+
+  tarjeta.append(media, icono, cuerpo);
   return tarjeta;
 }
 
@@ -130,12 +186,19 @@ function iniciarVentanaServicio() {
   };
 
   // Delegación: funciona también con las tarjetas que se crean después.
+  // Tarjetas con foto: el detalle se abre solo con el botón «Ver detalle». El resto: al hacer clic en la tarjeta.
   grid.addEventListener("click", (e) => {
     const tarjeta = e.target.closest(".service-card[data-servicio]");
-    if (tarjeta) abrir(tarjeta);
+    if (!tarjeta) return;
+    if (tarjeta.classList.contains("service-card--foto")) {
+      if (e.target.closest(".service-ver")) abrir(tarjeta);
+      return;
+    }
+    abrir(tarjeta);
   });
   grid.addEventListener("keydown", (e) => {
     const tarjeta = e.target.closest(".service-card[data-servicio]");
+    if (tarjeta && tarjeta.classList.contains("service-card--foto") && !e.target.closest(".service-ver")) return;
     if (tarjeta && (e.key === "Enter" || e.key === " ")) {
       e.preventDefault();
       abrir(tarjeta);
