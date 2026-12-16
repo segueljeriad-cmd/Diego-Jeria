@@ -133,6 +133,7 @@ function llenarOpciones(servicios) {
       const opcion = crearElemento("option", null, s.nombre);
       opcion.value = s.nombre;
       opcion.dataset.duracion = s.duracion;
+      opcion.dataset.precio = s.precioTexto ?? "";
       grupo.append(opcion);
     });
     selectServicio.append(grupo);

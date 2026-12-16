@@ -339,8 +339,21 @@ document.addEventListener("DOMContentLoaded", () => {
   const mostrarDuracion = () => {
     const opcion = selectServicio.selectedOptions[0];
     const duracion = opcion?.dataset.duracion;
+    const precio = opcion?.dataset.precio;
     ayudaDuracion.hidden = !duracion;
-    ayudaDuracion.textContent = duracion ? `Duración de la sesión: ${duracion} minutos` : "";
+    ayudaDuracion.replaceChildren();
+    if (!duracion) return;
+    ayudaDuracion.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+    ayudaDuracion.append(document.createTextNode(` ${duracion} min aprox.`));
+    if (precio) {
+      const sep = document.createElement("span");
+      sep.className = "duracion-separador";
+      sep.textContent = "·";
+      const pr = document.createElement("strong");
+      pr.className = "duracion-precio";
+      pr.textContent = precio;
+      ayudaDuracion.append(sep, document.createTextNode("Precio "), pr);
+    }
   };
   selectServicio.addEventListener("change", mostrarDuracion);
 
