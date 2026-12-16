@@ -50,9 +50,19 @@ export function validarServicio(entrada) {
   };
 }
 
+export const TIPOS_IMAGEN = ["image/jpeg", "image/png", "image/webp"];
+export const MAX_IMAGEN_BYTES = 400 * 1024;
+
+// Devuelve un mensaje de error si la imagen no sirve, o null si está bien.
+export function validarImagen(archivo) {
+  if (!TIPOS_IMAGEN.includes(archivo.type)) return "La imagen debe ser JPG, PNG o WebP.";
+  if (archivo.size > MAX_IMAGEN_BYTES) return "La imagen no puede superar los 400 KB.";
+  return null;
+}
+
 export async function listarServicios(env) {
   const { results } = await env.DB
-    .prepare("SELECT id, nombre, categoria, descripcion, precio, duracion_minutos, orden, icono FROM servicios")
+    .prepare("SELECT id, nombre, categoria, descripcion, precio, duracion_minutos, orden, icono, imagen_tipo FROM servicios")
     .all();
   // Orden alfabético (con tildes y ñ) dentro de cada categoría.
   return results.sort(
@@ -62,7 +72,7 @@ export async function listarServicios(env) {
 
 export async function obtenerServicio(env, id) {
   return await env.DB
-    .prepare("SELECT id, nombre, categoria, descripcion, precio, duracion_minutos, orden, icono FROM servicios WHERE id = ?")
+    .prepare("SELECT id, nombre, categoria, descripcion, precio, duracion_minutos, orden, icono, imagen_tipo FROM servicios WHERE id = ?")
     .bind(id)
     .first();
 }
@@ -90,17 +100,31 @@ export async function iconosOcupados(env, idExcluir = null) {
 }
 
 // Crea o actualiza un servicio. Lanza "NOMBRE_REPETIDO" si el nombre ya existe.
-export async function guardarServicio(env, id, datos) {
+// imagen: undefined = no cambia, "quitar" = borra la imagen, { bytes, tipo } = la reemplaza.
+export async function guardarServicio(env, id, datos, imagen) {
   try {
+    const subir = imagen && imagen !== "quitar";
     if (id) {
+      const cambioImagen = imagen === "quitar" ? ", imagen = NULL, imagen_tipo = NULL" : subir ? ", imagen = ?, imagen_tipo = ?" : "";
+      const binds = [datos.nombre, datos.categoria, datos.descripcion, datos.precio, datos.duracion, datos.orden, datos.icono];
+      if (subir) binds.push(imagen.bytes, imagen.tipo);
+      binds.push(id);
       await env.DB
-        .prepare("UPDATE servicios SET nombre = ?, categoria = ?, descripcion = ?, precio = ?, duracion_minutos = ?, orden = ?, icono = ? WHERE id = ?")
-        .bind(datos.nombre, datos.categoria, datos.descripcion, datos.precio, datos.duracion, datos.orden, datos.icono, id)
+        .prepare("UPDATE servicios SET nombre = ?, categoria = ?, descripcion = ?, precio = ?, duracion_minutos = ?, orden = ?, icono = ?" + cambioImagen + " WHERE id = ?")
+        .bind(...binds)
         .run();
     } else {
+      const binds = [datos.nombre, datos.categoria, datos.descripcion, datos.precio, datos.duracion, datos.orden, datos.icono];
+      let columnas = "";
+      let marcas = "";
+      if (subir) {
+        columnas = ", imagen, imagen_tipo";
+        marcas = ", ?, ?";
+        binds.push(imagen.bytes, imagen.tipo);
+      }
       await env.DB
-        .prepare("INSERT INTO servicios (nombre, categoria, descripcion, precio, duracion_minutos, orden, icono) VALUES (?, ?, ?, ?, ?, ?, ?)")
-        .bind(datos.nombre, datos.categoria, datos.descripcion, datos.precio, datos.duracion, datos.orden, datos.icono)
+        .prepare("INSERT INTO servicios (nombre, categoria, descripcion, precio, duracion_minutos, orden, icono" + columnas + ") VALUES (?, ?, ?, ?, ?, ?, ?" + marcas + ")")
+        .bind(...binds)
         .run();
     }
   } catch (err) {
@@ -109,6 +133,14 @@ export async function guardarServicio(env, id, datos) {
     if (mensaje.includes("UNIQUE")) throw new Error("NOMBRE_REPETIDO");
     throw err;
   }
+}
+
+// Imagen de un servicio para la ruta pública /servicios/imagen/:id.
+export async function obtenerImagen(env, id) {
+  return await env.DB
+    .prepare("SELECT imagen, imagen_tipo FROM servicios WHERE id = ?")
+    .bind(id)
+    .first();
 }
 
 export async function eliminarServicio(env, id) {

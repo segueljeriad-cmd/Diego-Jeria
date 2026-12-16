@@ -19,8 +19,8 @@ const ICONO_RELOJ = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"
 
 function crearTarjeta(s) {
   // Reiki, Tameana, Desbloqueo, Masaje descontracturante, Piedras calientes, Relajación, Drenaje linfático y Reductivo usan la tarjeta con foto; el resto conserva el diseño original.
-  const foto = FOTOS_SERVICIO.find((f) => f.patron.test(s.nombre ?? ""));
-  if (foto) return crearTarjetaConFoto(s, foto.src);
+  const src = s.imagenUrl || FOTOS_SERVICIO.find((f) => f.patron.test(s.nombre ?? ""))?.src;
+  if (src) return crearTarjetaConFoto(s, src);
 
   const tarjeta = document.createElement("article");
   tarjeta.className = "service-card reveal";

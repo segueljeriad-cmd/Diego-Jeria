@@ -1,5 +1,5 @@
 import { validarReserva, esFechaValida, horasDelDia, formatearNombre } from "./validar.js";
-import { listarServicios, duracionDeServicio, formatearPrecio } from "./servicios.js";
+import { listarServicios, duracionDeServicio, formatearPrecio, obtenerImagen } from "./servicios.js";
 import { svgIcono } from "./iconos.js";
 import { origenPermitido } from "./cors.js";
 import { enviarRecordatorios, enviarCorreo } from "./recordatorios.js";
@@ -107,6 +107,21 @@ export default {
       return respuesta({ fecha, ocupadas, horas: horasDelDia(fecha) }, 200, env);
     }
 
+    // Imagen de un servicio (solo si tiene una subida desde el panel).
+    const coincideImagen = url.pathname.match(/^\/servicios\/imagen\/(\d+)$/);
+    if (coincideImagen && request.method === "GET") {
+      const fila = await obtenerImagen(env, Number(coincideImagen[1]));
+      if (!fila?.imagen || !fila.imagen_tipo) return new Response("No encontrada", { status: 404 });
+      return new Response(fila.imagen, {
+        headers: {
+          "Content-Type": fila.imagen_tipo,
+          "Cache-Control": "public, max-age=300",
+          "X-Content-Type-Options": "nosniff",
+          "Access-Control-Allow-Origin": "*",
+        },
+      });
+    }
+
     // Lista pública de servicios para el sitio (sin datos personales).
     if (url.pathname === "/servicios" && request.method === "GET") {
       const servicios = (await listarServicios(env)).map((s) => ({
@@ -118,6 +133,7 @@ export default {
         precioTexto: formatearPrecio(s.precio),
         duracion: s.duracion_minutos,
         iconoSvg: svgIcono(s.icono, s.categoria),
+        imagenUrl: s.imagen_tipo ? `${url.origin}/servicios/imagen/${s.id}` : null,
       }));
       return respuesta({ servicios }, 200, env);
     }

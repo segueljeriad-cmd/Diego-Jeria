@@ -15,6 +15,7 @@ import {
   listarServicios,
   obtenerServicio,
   guardarServicio,
+  validarImagen,
   eliminarServicio,
   formatearPrecio,
   iconosOcupados,
@@ -703,6 +704,7 @@ function valoresDesde(s) {
     orden: String(s.orden),
     descripcion: s.descripcion,
     icono: s.icono ?? "",
+    tieneImagen: Boolean(s.imagen_tipo),
   };
 }
 
@@ -763,7 +765,7 @@ function paginaFormServicio({ id = null, valores, errores = [], ocupados = {} })
     subtitulo: "Los cambios se ven en el sitio al publicarse.",
     cuerpo: `<div class="card form-servicio">
         ${bloqueErrores}
-        <form method="POST" action="/agenda/servicios/guardar" class="form-grid">
+        <form method="POST" action="/agenda/servicios/guardar" class="form-grid" enctype="multipart/form-data">
           ${id ? `<input type="hidden" name="id" value="${Number(id)}">` : ""}
           <label class="campo-form">Nombre
             <input name="nombre" required maxlength="80" value="${escapeHtml(v.nombre)}">
@@ -790,6 +792,12 @@ function paginaFormServicio({ id = null, valores, errores = [], ocupados = {} })
               </label>`;
               }).join("")}
             </div>
+          </fieldset>
+          <fieldset class="campo-form ancho">
+            <legend>Imagen del servicio</legend>
+            ${v.tieneImagen && id ? `<div style="display:flex;align-items:center;gap:14px;margin-bottom:10px"><img src="/servicios/imagen/${Number(id)}" alt="Imagen actual" style="width:120px;height:90px;object-fit:cover;border-radius:12px"><label><input type="checkbox" name="quitar_imagen" value="on"> Quitar imagen actual</label></div>` : ""}
+            <input type="file" name="imagen" accept="image/jpeg,image/png,image/webp">
+            <small>JPG, PNG o WebP, máximo 400 KB. Sin imagen, el servicio usa la foto del sitio o solo su ícono.</small>
           </fieldset>
           <label class="campo-form ancho">Descripción
             <textarea name="descripcion" rows="5" maxlength="1000">${escapeHtml(v.descripcion)}</textarea>
@@ -1017,8 +1025,20 @@ export async function rutaAdmin(request, env, url) {
       const nombreUso = (await iconosOcupados(env, id))[datos.icono];
       return respuestaHtml(paginaFormServicio({ id, valores, errores: [`Ese ícono ya lo usa «${nombreUso}». Elige otro.`], ocupados: await iconosOcupados(env, id) }), 400);
     }
+    const archivo = form.get("imagen");
+    let imagen;
+    if (archivo && typeof archivo !== "string" && archivo.size > 0) {
+      const errorImagen = validarImagen(archivo);
+      if (errorImagen) {
+        const actual = id ? await obtenerServicio(env, id) : null;
+        return respuestaHtml(paginaFormServicio({ id, valores: { ...valores, tieneImagen: Boolean(actual?.imagen_tipo) }, errores: [errorImagen], ocupados: await iconosOcupados(env, id) }), 400);
+      }
+      imagen = { bytes: await archivo.arrayBuffer(), tipo: archivo.type };
+    } else if (form.get("quitar_imagen") === "on") {
+      imagen = "quitar";
+    }
     try {
-      await guardarServicio(env, id, datos);
+      await guardarServicio(env, id, datos, imagen);
     } catch (err) {
       if (String(err?.message) === "NOMBRE_REPETIDO") {
         return respuestaHtml(paginaFormServicio({ id, valores, errores: ["Ya existe un servicio con ese nombre."], ocupados: await iconosOcupados(env, id) }), 400);
