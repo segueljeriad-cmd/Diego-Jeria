@@ -19,6 +19,10 @@
   --paleta-gris-carbon: #1f2421;
   --paleta-gris-calido: #626661;
 
+  --font-head: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+}
+
 /* ---------- Base ---------- */
 *,
 *::before,
@@ -521,7 +525,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 }
 
 /* PRUEBA: foto en blanco y negro (quitar esta línea para volver al color) */
-.foto-recorte img { filter: grayscale(100%); }
+.foto-recorte img { filter: none; }
 
 .foto-recorte img {
   display: block;
@@ -529,6 +533,8 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   height: 100%;
   object-fit: cover;
   object-position: center top;
+  transform: scale(1.12);
+  transform-origin: 50% 20%;
 }
 
 .foto-tagline {
@@ -1099,4 +1105,131 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
 .navbar,
 .navbar.scrolled {
   background: #f7f5f0;
+}
+
+/* ---------- Tarjetas de servicio cuadradas con foto ---------- */
+.service-card--foto {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  background: #fff;
+  border-radius: 0;
+}
+
+.service-media {
+  position: relative;
+  flex: 0 0 150px;
+  overflow: hidden;
+  background: linear-gradient(135deg, #dce4d7 0%, #94b08e 100%);
+}
+.service-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s ease;
+}
+.service-card--foto.visible:hover .service-media img { transform: scale(1.04); }
+.service-card--foto .service-media img { object-position: 50% 15%; }
+
+.service-media .service-tag {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(250, 249, 244, 0.92);
+  color: var(--color-primary);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+.service-card--foto > .service-icon {
+  position: absolute;
+  z-index: 2;
+  top: calc(150px - 28px);
+  left: 24px;
+  width: 56px;
+  height: 56px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--paleta-verde-bosque);
+  color: #fff;
+  box-shadow: 0 6px 16px rgba(31, 36, 33, 0.18);
+}
+
+.service-cuerpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 36px 24px 22px;
+}
+.service-cuerpo h3 {
+  margin: 0 0 10px;
+  font-size: 1.3rem;
+  font-weight: 500;
+}
+
+.service-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+.service-meta .service-duracion {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+.service-precio {
+  color: var(--color-dark);
+  font-weight: 700;
+}
+
+.service-ver {
+  align-self: flex-end;
+  margin-top: auto;
+  padding: 9px 18px;
+  border: 1.5px solid var(--color-primary);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  transition: background var(--transition), color var(--transition);
+}
+.service-card--foto .service-ver:hover {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+@media (max-width: 480px) {
+  .service-card--foto { border-radius: 0; }
+  .service-media .service-tag { font-size: 0.5rem; padding: 4px 8px; top: 8px; }
+  .service-card--foto > .service-icon { width: 40px; height: 40px; left: 14px; top: calc(96px - 20px); }
+  .service-card--foto > .service-icon svg { width: 18px; height: 18px; }
+  .service-media { flex-basis: 96px; }
+  .service-cuerpo { padding: 30px 14px 14px; }
+  .service-cuerpo h3 { font-size: 1rem; margin-bottom: 6px; }
+  .service-meta { font-size: 0.75rem; gap: 4px; }
+  .service-meta .service-duracion { font-size: 0.75rem; }
+  .service-ver { font-size: 0.7rem; padding: 6px 12px; }
+}
+
+.service-card--foto .service-ver {
+  background: transparent;
+  cursor: pointer;
+  font-family: var(--font-body);
+}
+.service-card--foto .service-ver:hover {
+  background: var(--color-primary);
 }

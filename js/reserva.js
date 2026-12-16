@@ -106,7 +106,23 @@ document.addEventListener("DOMContentLoaded", () => {
       return campo.type === "checkbox" ? !campo.checked : campo.value.trim() === "";
     };
     form.querySelectorAll("[required]").forEach(function (campo) {
-      var revisar = function () { mensajeDe(campo).style.display = vacio(campo) ? "block" : "none"; };
+      // Campos de texto y listas: el mensaje va dentro del campo y el borde se pone rojo.
+      // Las casillas siguen mostrando el mensaje debajo.
+      var esSelect = campo.tagName === "SELECT";
+      campo.dataset.textoOriginal = esSelect ? (campo.options[0] ? campo.options[0].textContent : "") : (campo.placeholder || "");
+      var revisar = function () {
+        var faltaAhora = vacio(campo);
+        if (campo.type === "checkbox") {
+          mensajeDe(campo).style.display = faltaAhora ? "block" : "none";
+          return;
+        }
+        campo.classList.toggle("campo-invalido", faltaAhora);
+        if (esSelect) {
+          if (campo.options[0]) campo.options[0].textContent = faltaAhora ? textoDe(campo) : campo.dataset.textoOriginal;
+        } else {
+          campo.placeholder = faltaAhora ? textoDe(campo) : campo.dataset.textoOriginal;
+        }
+      };
       revisores.push(revisar);
       campo.addEventListener("blur", revisar);
       campo.addEventListener("change", revisar);
