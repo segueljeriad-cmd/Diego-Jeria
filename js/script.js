@@ -137,3 +137,59 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape") closeMenu();
   });
 });
+
+/* ---------- Carrusel del inicio ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  const slides = document.querySelectorAll(".hero-slide");
+  const dots = document.querySelectorAll(".hero-dot");
+  const contador = document.querySelector(".hero-contador");
+  const btnPrev = document.querySelector(".hero-flecha-prev");
+  const btnNext = document.querySelector(".hero-flecha-next");
+  const btnPausa = document.querySelector(".hero-pausa");
+  if (!slides.length) return;
+
+  const TIEMPO = 6000;
+  const ICONO_PAUSA = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>';
+  const ICONO_PLAY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg>';
+  const dosDigitos = (n) => String(n).padStart(2, "0");
+  let actual = 0;
+  let timer = null;
+  let pausado = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function mostrar(n) {
+    actual = (n + slides.length) % slides.length;
+    slides.forEach((s, i) => {
+      s.classList.toggle("is-active", i === actual);
+      s.setAttribute("aria-hidden", i === actual ? "false" : "true");
+    });
+    dots.forEach((d, i) => {
+      d.classList.toggle("is-active", i === actual);
+      d.setAttribute("aria-current", i === actual ? "true" : "false");
+    });
+    if (contador) contador.textContent = dosDigitos(actual + 1) + " / " + dosDigitos(slides.length);
+  }
+
+  function arrancar() {
+    clearInterval(timer);
+    timer = pausado ? null : setInterval(() => mostrar(actual + 1), TIEMPO);
+  }
+
+  function sincronizarPausa() {
+    if (!btnPausa) return;
+    btnPausa.innerHTML = pausado ? ICONO_PLAY : ICONO_PAUSA;
+    btnPausa.setAttribute("aria-label", pausado ? "Reanudar" : "Pausar");
+  }
+
+  dots.forEach((d, i) => d.addEventListener("click", () => { mostrar(i); arrancar(); }));
+  if (btnPrev) btnPrev.addEventListener("click", () => { mostrar(actual - 1); arrancar(); });
+  if (btnNext) btnNext.addEventListener("click", () => { mostrar(actual + 1); arrancar(); });
+  if (btnPausa) btnPausa.addEventListener("click", () => {
+    pausado = !pausado;
+    sincronizarPausa();
+    arrancar();
+  });
+
+  mostrar(0);
+  sincronizarPausa();
+  arrancar();
+});
