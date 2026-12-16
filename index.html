@@ -81,32 +81,84 @@
   </header>
 
   <main>
-    <!-- HERO -->
-    <section id="inicio" class="hero">
-      <div class="hero-bg" aria-hidden="true">
-        <span class="blob blob-1"></span>
-        <span class="blob blob-2"></span>
-        <span class="blob blob-3"></span>
-      </div>
-
-      <div class="container hero-content">
-        <p class="eyebrow reveal">Masoterapia · Terapias complementarias</p>
-        <h1 class="hero-title reveal">
-          Bienestar integral para <span class="highlight">cuerpo, mente</span> y emociones
-        </h1>
-        <p class="hero-text reveal">
-          Cada sesión es una experiencia única, pensada para escuchar tu cuerpo
-          y darle el tiempo y la atención que merece.
-        </p>
-        <div class="hero-actions reveal">
-          <button type="button" class="btn btn-primary" data-abrir-reserva>Reserva tu sesión</button>
-          <a href="#servicios" class="btn btn-ghost">Ver servicios</a>
+    <!-- HERO: carrusel de terapias -->
+    <section id="inicio" class="hero" aria-roledescription="carrusel" aria-label="Terapias destacadas">
+      <div class="hero-slides">
+      <article class="hero-slide is-active" aria-roledescription="diapositiva" aria-label="1 de 4" aria-hidden="false">
+        <div class="hero-slide-img">
+          <img src="img/masajes.png" alt="Masaje descontracturante en la espalda" width="1536" height="1024" fetchpriority="high" decoding="async">
         </div>
+        <div class="container hero-slide-body">
+          <p class="hero-eyebrow">Masoterapia · Terapias complementarias</p>
+          <p class="hero-etiqueta">Masoterapia</p>
+          <h1 class="hero-title">Masajes descontracturantes</h1>
+          <p class="hero-subtitulo">Alivia tensiones, recupera tu bienestar</p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-abrir-reserva>Reserva tu sesión <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <a href="#servicios" class="btn btn-ghost">Ver servicios</a>
+          </div>
+          <p class="hero-nota">Bienestar para tu cuerpo, mente y emociones.</p>
+        </div>
+      </article>
+      <article class="hero-slide" aria-roledescription="diapositiva" aria-label="2 de 4" aria-hidden="true">
+        <div class="hero-slide-img">
+          <img src="img/reiki.png" alt="Sesión de Reiki Usui con las manos sobre el cuerpo" width="1536" height="1024" loading="lazy" decoding="async">
+        </div>
+        <div class="container hero-slide-body">
+          <p class="hero-eyebrow">Masoterapia · Terapias complementarias</p>
+          <p class="hero-etiqueta">Terapias complementarias</p>
+          <h2 class="hero-title">Reiki Usui</h2>
+          <p class="hero-subtitulo">Armoniza tu energía, equilibra tu vida</p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-abrir-reserva>Reserva tu sesión <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <a href="#servicios" class="btn btn-ghost">Ver servicios</a>
+          </div>
+          <p class="hero-nota">Bienestar para tu cuerpo, mente y emociones.</p>
+        </div>
+      </article>
+      <article class="hero-slide" aria-roledescription="diapositiva" aria-label="3 de 4" aria-hidden="true">
+        <div class="hero-slide-img">
+          <img src="img/tameana.png" alt="Cristales de cuarzo para la práctica de Tameana" width="1536" height="1024" loading="lazy" decoding="async">
+        </div>
+        <div class="container hero-slide-body">
+          <p class="hero-eyebrow">Masoterapia · Terapias complementarias</p>
+          <p class="hero-etiqueta">Terapias complementarias</p>
+          <h2 class="hero-title">Tameana</h2>
+          <p class="hero-subtitulo">Conecta con tu esencia, encuentra tu equilibrio</p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-abrir-reserva>Reserva tu sesión <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <a href="#servicios" class="btn btn-ghost">Ver servicios</a>
+          </div>
+          <p class="hero-nota">Bienestar para tu cuerpo, mente y emociones.</p>
+        </div>
+      </article>
+      <article class="hero-slide" aria-roledescription="diapositiva" aria-label="4 de 4" aria-hidden="true">
+        <div class="hero-slide-img">
+          <img src="img/pendulo.png" alt="Péndulo dorado sobre cristales para el manejo de péndulo" width="1536" height="1024" loading="lazy" decoding="async">
+        </div>
+        <div class="container hero-slide-body">
+          <p class="hero-eyebrow">Masoterapia · Terapias complementarias</p>
+          <p class="hero-etiqueta">Terapias complementarias</p>
+          <h2 class="hero-title">Manejo de Péndulo</h2>
+          <p class="hero-subtitulo">Encuentra respuestas, toma decisiones.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn btn-primary" data-abrir-reserva>Reserva tu sesión <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            <a href="#servicios" class="btn btn-ghost">Ver servicios</a>
+          </div>
+          <p class="hero-nota">Bienestar para tu cuerpo, mente y emociones.</p>
+        </div>
+      </article>
       </div>
 
-      <a href="#sobre-mi" class="scroll-hint" aria-label="Desplazarse hacia abajo">
-        <span></span>
-      </a>
+      <div class="container hero-controles">
+        <div class="hero-dots"><button type="button" class="hero-dot is-active" aria-label="Ir a la diapositiva 1" aria-current="true"></button><button type="button" class="hero-dot" aria-label="Ir a la diapositiva 2" aria-current="false"></button><button type="button" class="hero-dot" aria-label="Ir a la diapositiva 3" aria-current="false"></button><button type="button" class="hero-dot" aria-label="Ir a la diapositiva 4" aria-current="false"></button></div>
+        <span class="hero-contador" aria-live="polite">01 / 04</span>
+        <span class="hero-separador" aria-hidden="true"></span>
+        <button type="button" class="hero-flecha hero-flecha-prev" aria-label="Diapositiva anterior"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" class="hero-flecha hero-flecha-next" aria-label="Diapositiva siguiente"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        <button type="button" class="hero-pausa" aria-label="Pausar"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+      </div>
+      <p class="hero-frase" aria-hidden="true">Un momento para ti.</p>
     </section>
 
     <!-- SOBRE MÍ -->
