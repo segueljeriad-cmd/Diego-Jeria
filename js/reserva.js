@@ -404,7 +404,8 @@ document.addEventListener("DOMContentLoaded", () => {
           "¡Reserva confirmada!",
           [
             "Te recomendamos llegar 15 minutos antes para comenzar con calma.",
-            "Ya enviamos todos los detalles y la ubicación a tu correo.",
+            "Te enviamos los detalles y la ubicación a tu correo.",
+            "Si no lo ves en unos minutos, revisa tu carpeta de spam o correo no deseado.",
           ],
           `Te esperamos el ${fechaSinAnio(datos.fecha)} a las ${datos.hora} hrs.`
         );

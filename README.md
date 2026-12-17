@@ -175,3 +175,24 @@ specs/, docs/, tests/ Documentos de trabajo (especificaciones y memoria del proy
 ## Cosas que no deben subirse al repositorio
 
 El `.gitignore` ya las excluye: `worker/.dev.vars`, `.env`, `worker/.wrangler/` y cualquier archivo `backup*`. Los respaldos de datos de clientes van fuera del proyecto (por ejemplo, `~/respaldos-diego/`). Nunca pegues claves de API en el chat ni en el código.
+
+
+
+
+#Paleta de marca
+
+Verde bosque (principal): #2E4736. Botones principales, títulos destacados, barra de navegación.
+Verde salvia (secundario): #94B08E. Pie de página y elementos secundarios.
+Terracota (acento): #C86446. Llamadas a la acción principales, como «Reserva tu sesión».
+Verde oliva claro: #DCE4D7. Etiquetas, bordes suaves y fondos de iconos.
+Gris carbón: #1F2421. Texto principal, sin negro puro.
+Gris cálido: #626661. Textos secundarios y metadatos.
+Fondos y apoyo
+
+Fondo de la página: #FAFBF8.
+Superficies (tarjetas): #FFFFFF.
+Verde bosque oscuro: #22382B. Variante para estados al pasar el mouse.
+Tipografía
+
+Títulos: Fraunces.
+Párrafos y menús: DM Sans.
