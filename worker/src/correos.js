@@ -50,6 +50,7 @@ export function textoConfirmacion(reserva, linkAnular) {
     `Fecha: ${formatearFechaConDia(reserva.fecha)}`,
     `Hora: ${reserva.hora} hrs`,
     `Duración: ${reserva.duracion} minutos (aproximadamente)`,
+    `Precio: ${reserva.precio}`,
     `Dirección: ${DIRECCION}`,
     `Ver en Google Maps: ${MAPS_URL}`,
     "Oficina: Te enviaremos la oficina un día antes.",
@@ -88,7 +89,7 @@ export function plantillaCorreo({ titulo, intro, detalles, linkAnular, textoBoto
         `<tr><td style="padding:10px 0;color:#626661;width:90px;font-size:14px">${escapeHtml(etiqueta)}</td>` +
         `<td style="padding:10px 0;font-weight:bold;color:#1f2421;font-size:15px">${escapeHtml(valor)}</td></tr>`;
       if (etiqueta !== "Dirección") return fila;
-      return fila + `<tr><td></td><td style="padding:0 0 12px"><a href="${escapeHtml(MAPS_URL)}" style="display:inline-block;padding:8px 18px;border-radius:999px;border:1px solid #2e4736;color:#2e4736;text-decoration:none;font-weight:bold;font-size:13px">Ver en Google Maps</a></td></tr>`;
+      return fila + `<tr><td></td><td style="padding:0 0 12px"><a href="${escapeHtml(MAPS_URL)}" style="display:inline-block;padding:8px 18px;border-radius:999px;border:1px solid #2e4736;color:#2e4736;text-decoration:none;font-weight:bold;font-size:13px">Cómo llegar</a></td></tr>`;
     })
     .join("");
 
@@ -139,6 +140,7 @@ export function htmlConfirmacion(reserva, linkAnular) {
       ["Fecha", formatearFechaConDia(reserva.fecha)],
       ["Hora", `${reserva.hora} hrs`],
       ["Duración", `${reserva.duracion} minutos (aproximadamente)`],
+      ["Precio", reserva.precio],
       ["Dirección", DIRECCION],
       ["Oficina", "Te enviaremos la oficina un día antes."],
     ],

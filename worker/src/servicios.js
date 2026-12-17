@@ -86,6 +86,14 @@ export async function duracionDeServicio(env, nombre) {
   return fila ? fila.duracion_minutos : null;
 }
 
+export async function precioDeServicio(env, nombre) {
+  const fila = await env.DB
+    .prepare("SELECT precio FROM servicios WHERE nombre = ?")
+    .bind(nombre)
+    .first();
+  return fila ? fila.precio : null;
+}
+
 // Íconos ya usados por otros servicios: { clave: nombre del servicio }. Se excluye el servicio indicado.
 export async function iconosOcupados(env, idExcluir = null) {
   const { results } = await env.DB
