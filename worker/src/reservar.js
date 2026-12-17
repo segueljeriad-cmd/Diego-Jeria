@@ -1,7 +1,7 @@
 // Crea una reserva: valida, guarda en D1, envía confirmación y crea el evento en el calendario.
 // La usan el sitio público (POST /reservas) y el panel (agregar hora por teléfono).
 import { validarReserva, formatearNombre } from "./validar.js";
-import { duracionDeServicio } from "./servicios.js";
+import { duracionDeServicio, precioDeServicio, formatearPrecio } from "./servicios.js";
 import { textoConfirmacion, htmlConfirmacion } from "./correos.js";
 import { enviarCorreo } from "./recordatorios.js";
 import { enlaceAnular } from "./anular.js";
@@ -24,6 +24,7 @@ export async function guardarReserva(env, datos, opciones = {}) {
     nombre: formatearNombre(datos.nombre),
     servicio: nombreServicio,
     duracion,
+    precio: formatearPrecio(await precioDeServicio(env, nombreServicio)),
   };
 
   try {

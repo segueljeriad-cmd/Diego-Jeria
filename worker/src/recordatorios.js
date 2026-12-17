@@ -25,6 +25,7 @@ export async function enviarCorreo(env, para, asunto, texto, html) {
     },
     body: JSON.stringify({
       from: env.EMAIL_FROM,
+      reply_to: "reservas@diegoseguel.cl",
       to: [para],
       subject: asunto,
       text: texto,
