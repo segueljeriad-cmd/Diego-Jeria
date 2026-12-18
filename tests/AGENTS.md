@@ -4,9 +4,10 @@ Sitio de Diego Seguel, masoterapeuta y terapeuta complementario, para hombres y 
 
 ## Stack y estructura
 - Sitio público: HTML, CSS y JavaScript sin frameworks ni dependencias (GitHub Pages, rama `main`).
-- API y panel `/admin`: Cloudflare Workers (`worker/src/`), base de datos Cloudflare D1, correos con Resend.
+- API y panel `/agenda`: Cloudflare Workers (`worker/src/`), base de datos Cloudflare D1, correos con Resend.
+- Correo de recepción `reservas@diegoseguel.cl`: Cloudflare Email Routing hacia `segueljeriad@gmail.com`.
 - Calendario: Google Apps Script (`worker/apps-script/calendario.gs`).
-- Detalle en README.md (estructura, comandos y despliegue).
+- Detalle en README.md (funcionalidades, estructura, comandos y despliegue).
 
 ## Comandos
 - Sitio local: `npm run dev` (http://localhost:8000).
@@ -16,11 +17,13 @@ Sitio de Diego Seguel, masoterapeuta y terapeuta complementario, para hombres y 
 ## Convenciones
 - Idioma: código en inglés; interfaz, textos del sitio, correos y documentación en español.
 - Código simple, nombres descriptivos.
-- Los colores del proyecto están definidos como variables en `css/styles.css` (`:root`).
+- Los colores y tipografías del proyecto están en `css/styles.css` (`:root`). Títulos: Fraunces. Párrafos y menús: DM Sans.
 
 ## Reglas
 - Lee docs/constitution.md y la spec activa (specs/NNN-*/) antes de tocar código.
 - Respeta la compatibilidad de datos hacia atrás: las reservas existentes no se modifican.
+- Los datos de clientes nunca se eliminan automáticamente: solo el administrador confirma la eliminación, después de descargar el respaldo.
+- No hagas commit ni push sin que el usuario lo pida.
 
 ## Forma de trabajar
 - Haz solo lo que se pide: no agregues funcionalidades fuera de spec.
