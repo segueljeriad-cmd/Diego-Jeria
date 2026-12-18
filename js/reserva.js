@@ -78,6 +78,20 @@ function mostrarAviso(titulo, parrafos, destacado) {
   aviso.showModal();
 }
 
+// Devuelve el motivo por el que el correo no es válido, o "" si lo es.
+function motivoErrorCorreo(valor) {
+  const v = valor.trim();
+  if (v === "") return "";
+  if (/\s/.test(v)) return "El correo no puede contener espacios.";
+  if (v.length > 254) return "El correo no puede superar los 254 caracteres.";
+  const partes = v.split("@");
+  if (partes.length !== 2) return "Ingresa un correo electrónico válido.";
+  const [local, dominio] = partes;
+  if (!/^[A-Za-z0-9_%+-]+(\.[A-Za-z0-9_%+-]+)*$/.test(local)) return "Ingresa un correo electrónico válido.";
+  if (!/^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}$/.test(dominio)) return "Ingresa un correo electrónico válido.";
+  return "";
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const modal = document.getElementById("modalReserva");
   const form = document.getElementById("formReserva");
@@ -88,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return campo.closest(".telefono-grupo") || campo;
     };
     var textoDe = function (campo) {
-      return campo.type === "checkbox" ? "Debes aceptar la Política de Privacidad para agendar." : campo.name === "nombre" ? "Agrega un nombre y apellido." : campo.name === "telefono" || campo.name === "telefono_digitos" ? "Agrega un teléfono válido." : campo.name === "email" ? "Agrega un correo electrónico." : campo.name === "servicio" ? "Selecciona un servicio." : campo.name === "hora" ? "Selecciona un horario." : "Este campo es obligatorio.";
+      return campo.type === "checkbox" ? "Debes aceptar la Política de Privacidad para agendar." : campo.name === "nombre" ? "Agrega un nombre y apellido." : campo.name === "telefono" || campo.name === "telefono_digitos" ? "Agrega un teléfono válido." : campo.name === "email" ? (campo.value.trim() !== "" ? "Agrega un correo electrónico válido." : "Agrega un correo electrónico.") : campo.name === "servicio" ? "Selecciona un servicio." : campo.name === "hora" ? "Selecciona un horario." : "Este campo es obligatorio.";
     };
     var mensajeDe = function (campo) {
       var ancla = anclaDe(campo);
@@ -111,9 +125,14 @@ document.addEventListener("DOMContentLoaded", () => {
       var esSelect = campo.tagName === "SELECT";
       campo.dataset.textoOriginal = esSelect ? (campo.options[0] ? campo.options[0].textContent : "") : (campo.placeholder || "");
       var revisar = function () {
-        var faltaAhora = vacio(campo);
-        if (campo.type === "checkbox") {
-          mensajeDe(campo).style.display = faltaAhora ? "block" : "none";
+        var motivo = campo.type === "email" && !vacio(campo) ? motivoErrorCorreo(campo.value) : "";
+        var faltaAhora = vacio(campo) || motivo !== "";
+        if (campo.type === "checkbox" || (campo.type === "email" && !vacio(campo))) {
+          var msgCampo = mensajeDe(campo);
+          msgCampo.textContent = motivo || textoDe(campo);
+          msgCampo.style.display = faltaAhora ? "block" : "none";
+          if (campo.type === "checkbox") return;
+          campo.classList.toggle("campo-invalido", faltaAhora);
           return;
         }
         campo.classList.toggle("campo-invalido", faltaAhora);
@@ -124,10 +143,20 @@ document.addEventListener("DOMContentLoaded", () => {
         }
       };
       revisores.push(revisar);
+      if (campo.type === "email") {
+        campo.addEventListener("input", function () {
+          var pos = campo.selectionStart;
+          var minusculas = campo.value.toLowerCase();
+          if (minusculas !== campo.value) {
+            campo.value = minusculas;
+            campo.setSelectionRange(pos, pos);
+          }
+        });
+      }
       campo.addEventListener("blur", revisar);
       campo.addEventListener("change", revisar);
       campo.addEventListener("input", function () {
-        if (campo.type !== "checkbox" && !vacio(campo)) revisar();
+        if (campo.type !== "checkbox" && !vacio(campo) && (campo.type !== "email" || campo.classList.contains("campo-invalido"))) revisar();
       });
     });
     // Muestra el mensaje en todos los obligatorios vacíos y enfoca el primero.
@@ -200,7 +229,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const borrador = leerBorrador();
     if (!form.nombre.value && borrador.nombre) form.nombre.value = borrador.nombre;
     if (!form.telefono.value && borrador.telefono) form.telefono.value = borrador.telefono;
-    if (!form.email.value && borrador.email) form.email.value = borrador.email;
+    if (!form.email.value && borrador.email) form.email.value = String(borrador.email).toLowerCase();
     if (!inputFecha.value && borrador.fecha && borrador.fecha >= fechaMinimaLocal()) {
       inputFecha.value = borrador.fecha;
       cargarHoras(borrador.fecha);
@@ -380,7 +409,7 @@ document.addEventListener("DOMContentLoaded", () => {
       hora: horaElegida,
       nombre: form.nombre.value,
       telefono: `+569${form.telefono.value.replace(/\D/g, "")}`,
-      email: form.email.value.trim(),
+      email: form.email.value.trim().toLowerCase(),
       servicio: form.servicio.value,
       politicaAceptada: form.politica.checked,
       ofertas: form.ofertas.checked,
