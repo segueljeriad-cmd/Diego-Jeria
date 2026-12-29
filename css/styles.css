@@ -922,7 +922,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   position: fixed;
   right: 15px;
   bottom: 15px;
-  z-index: 90;
+  z-index: 110; /* por encima del menú móvil (que ocupa todo el ancho) */
   display: grid;
   place-items: center;
   width: 68px;
@@ -1029,7 +1029,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
     width: 22px;
   }
 
-  /* Menú lateral anclado al borde izquierdo, entra de izquierda a derecha y ocupa la mitad del ancho */
+  /* Menú lateral anclado al borde izquierdo, entra de izquierda a derecha y ocupa todo el ancho */
   .nav-menu {
     position: fixed;
     top: 0;
@@ -1037,7 +1037,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
     right: auto;
     top: 92px;
     z-index: 105;
-    width: 50%;
+    width: 100%;
     height: calc(100vh - 92px);
     height: calc(100dvh - 92px);
     flex-direction: column;
