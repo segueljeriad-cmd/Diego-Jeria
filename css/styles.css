@@ -1009,10 +1009,11 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
     background: var(--color-bg);
   }
 
-  /* Hamburguesa a la izquierda; al abrir se convierte en un cuadro negro con X */
+  /* Hamburguesa a la derecha; queda por encima del panel para que se vea la X */
   .nav-toggle {
-    order: -1;
-    margin-right: 14px;
+    position: relative;
+    z-index: 106;
+    margin-left: 14px;
   }
 
   .nav-toggle.open {
@@ -1028,20 +1029,24 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
     width: 22px;
   }
 
-  /* Menú lateral que se despliega de izquierda a derecha */
+  /* Menú lateral anclado al borde izquierdo, entra de izquierda a derecha y ocupa la mitad del ancho */
   .nav-menu {
     position: fixed;
     top: 0;
     left: 0;
+    right: auto;
+    top: 92px;
     z-index: 105;
-    width: min(330px, 80%);
-    height: 100vh;
-    height: 100dvh;
+    width: 50%;
+    height: calc(100vh - 92px);
+    height: calc(100dvh - 92px);
     flex-direction: column;
     justify-content: flex-start;
     align-items: stretch;
     gap: 0;
-    padding: 100px 0 40px;
+    padding: 28px 0 40px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--color-surface);
     box-shadow: 12px 0 40px rgba(31, 36, 33, 0.18);
     font-size: 1rem;
@@ -1059,7 +1064,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 26px 32px;
+    padding: 22px 20px;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
@@ -1082,8 +1087,8 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   .nav-menu .nav-link.active::after { width: auto; }
 
   .nav-menu .nav-cta {
-    margin: 30px 32px 0;
-    padding: 16px;
+    margin: 30px 20px 0;
+    padding: 14px 10px;
     border-radius: 999px;
     text-align: center;
   }
@@ -1091,7 +1096,8 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   /* Fondo oscuro detrás del menú */
   .nav-backdrop {
     position: fixed;
-    inset: 0;
+    touch-action: none;
+    inset: 92px 0 0 0;
     z-index: 100;
     background: rgba(31, 36, 33, 0.45);
     opacity: 0;
