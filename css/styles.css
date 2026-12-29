@@ -108,6 +108,9 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   background: var(--paleta-terracota);
   color: #fff;
   box-shadow: 0 10px 24px rgba(200, 100, 70, 0.35);
+  /* Texto grande (≥18.66px en negrita): el contraste mínimo exigido baja a 3:1 sin cambiar el color */
+  font-size: 1.1875rem;
+  font-weight: 700;
 }
 .btn-primary:hover {
   background: var(--paleta-verde-bosque);
@@ -361,18 +364,31 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   gap: 12px;
 }
 
-.hero-dots { display: flex; gap: 12px; align-items: center; margin-right: 4px; }
+.hero-dots { display: flex; gap: 0; align-items: center; margin-right: 4px; }
+/* La zona de toque mide 24px; el punto visible sigue siendo el mismo (::before) */
 .hero-dot {
-  width: 9px;
-  height: 9px;
+  position: relative;
+  width: 24px;
+  height: 24px;
   padding: 0;
-  border-radius: 50%;
-  border: 1.5px solid #c9cfc0;
+  border: none;
   background: transparent;
   cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.hero-dot::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 1.5px solid #c9cfc0;
+  background: transparent;
   transition: all 0.3s ease;
 }
-.hero-dot.is-active {
+.hero-dot.is-active::before {
   width: 13px;
   height: 13px;
   border-color: var(--color-primary);
@@ -806,7 +822,7 @@ button { font: inherit; cursor: pointer; border: none; background: none; }
   margin: 0;
 }
 
-.footer-col h4 {
+.footer-col h3 {
   margin: 0 0 18px;
   font-size: 0.8rem;
   font-weight: 700;

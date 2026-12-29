@@ -22,7 +22,7 @@ function crearTarjeta(s) {
   const src = s.imagenUrl || FOTOS_SERVICIO.find((f) => f.patron.test(s.nombre ?? ""))?.src;
   if (src) return crearTarjetaConFoto(s, src);
 
-  const tarjeta = document.createElement("article");
+  const tarjeta = document.createElement("div");
   tarjeta.className = "service-card reveal";
   tarjeta.dataset.category = s.categoria;
   tarjeta.dataset.servicio = s.nombre;
@@ -48,19 +48,19 @@ function crearTarjeta(s) {
 
 // Fotos de las tarjetas con imagen.
 const FOTOS_SERVICIO = [
-  { patron: /reiki/i, src: "img/reiki_servicio.jpeg" },
-  { patron: /tameana/i, src: "img/tameana_servicio.jpeg" },
-  { patron: /desbloqueo/i, src: "img/desbloqueo-alineacion.jpeg" },
-  { patron: /descontracturante/i, src: "img/descontracturante.jpeg" },
-  { patron: /piedras/i, src: "img/piedras_calientes.jpeg" },
-  { patron: /relajaci[oó]n/i, src: encodeURI("img/masaje_relajación.jpeg") },
-  { patron: /linf[aá]tico/i, src: "img/masaje_linfatico.jpeg" },
-  { patron: /reductivo/i, src: "img/masaje_reductivo.jpeg" },
+  { patron: /reiki/i, src: "img/reiki_servicio.webp" },
+  { patron: /tameana/i, src: "img/tameana_servicio.webp" },
+  { patron: /desbloqueo/i, src: "img/desbloqueo-alineacion.webp" },
+  { patron: /descontracturante/i, src: "img/descontracturante.webp" },
+  { patron: /piedras/i, src: "img/piedras_calientes.webp" },
+  { patron: /relajaci[oó]n/i, src: "img/masaje_relajacion.webp" },
+  { patron: /linf[aá]tico/i, src: "img/masaje_linfatico.webp" },
+  { patron: /reductivo/i, src: "img/masaje_reductivo.webp" },
 ];
 
 // Tarjeta con foto (Reiki y Tameana).
 function crearTarjetaConFoto(s, src) {
-  const tarjeta = document.createElement("article");
+  const tarjeta = document.createElement("div");
   tarjeta.className = "service-card service-card--foto reveal";
   tarjeta.dataset.category = s.categoria;
   tarjeta.dataset.servicio = s.nombre;
@@ -74,6 +74,10 @@ function crearTarjetaConFoto(s, src) {
   const img = document.createElement("img");
   img.src = src;
   img.alt = "";
+  img.width = 640;
+  img.height = 480;
+  img.loading = "lazy";
+  img.decoding = "async";
   img.loading = "lazy";
   img.decoding = "async";
   media.append(img, crearElemento("span", "service-tag", CATEGORIA_ETIQUETA[s.categoria] ?? ""));
