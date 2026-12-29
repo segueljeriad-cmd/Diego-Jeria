@@ -9,21 +9,39 @@ document.addEventListener("DOMContentLoaded", () => {
   const navBackdrop = document.getElementById("navBackdrop");
   const navLinks = document.querySelectorAll(".nav-link");
 
+  let scrollBloqueado = 0; // posición de scroll mientras el menú móvil está abierto
   /* ---------- Navbar: fondo al hacer scroll ---------- */
   const onScroll = () => {
-    navbar.classList.toggle("scrolled", window.scrollY > 40);
+    const y = navMenu.classList.contains("open") ? scrollBloqueado : window.scrollY;
+    navbar.classList.toggle("scrolled", y > 40);
   };
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
   /* ---------- Menú móvil ---------- */
+  /* Bloqueo de scroll: fijar el body conserva la posición y funciona también en iOS Safari */
   const setMenu = (isOpen) => {
+    const yaAbierto = navMenu.classList.contains("open");
+    if (isOpen && !yaAbierto) {
+      scrollBloqueado = window.scrollY;
+      document.body.style.position = "fixed";
+      document.body.style.top = -scrollBloqueado + "px";
+      document.body.style.left = "0";
+      document.body.style.right = "0";
+      document.body.style.overflow = "hidden";
+    } else if (!isOpen && yaAbierto) {
+      document.body.style.position = "";
+      document.body.style.top = "";
+      document.body.style.left = "";
+      document.body.style.right = "";
+      document.body.style.overflow = "";
+      window.scrollTo(0, scrollBloqueado);
+    }
     navMenu.classList.toggle("open", isOpen);
     navToggle.classList.toggle("open", isOpen);
     navBackdrop.classList.toggle("open", isOpen);
     navToggle.setAttribute("aria-expanded", String(isOpen));
     navToggle.setAttribute("aria-label", isOpen ? "Cerrar menú" : "Abrir menú");
-    document.body.style.overflow = isOpen ? "hidden" : "";
   };
 
   const closeMenu = () => setMenu(false);
