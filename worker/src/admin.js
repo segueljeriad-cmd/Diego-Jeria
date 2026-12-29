@@ -141,7 +141,7 @@ const ESTILOS = `
   .marca { display: flex; align-items: center; gap: 10px; font-weight: bold; font-size: 16px; }
   .logo { width: 28px; height: 28px; border-radius: 8px; background: #94b08e; display: grid; place-items: center; }
   header button { background: #fff; color: #2e4736; border: none; border-radius: 999px; padding: 9px 18px; font: inherit; font-weight: bold; cursor: pointer; }
-  main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 40px; }
+  main { max-width: 1400px; margin: 0 auto; padding: 24px 20px 40px; }
   h1.titulo { margin: 0; font-size: 22px; }
   .subtitulo { margin: 4px 0 18px; color: #626661; font-size: 13px; }
 
@@ -175,8 +175,11 @@ const ESTILOS = `
   .chip { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; white-space: nowrap; }
   .chip-pendiente { background: #f2f4ec; color: #2e4736; }
   .chip-enviado { background: #e6f6ee; color: #2f8f5b; }
+  .chip-anulada { background: #f6dcd6; color: #a93226; }
   .acciones { display: flex; gap: 8px; justify-content: flex-end; align-items: center; flex-wrap: wrap; }
   .acciones form { margin: 0; }
+  .lista-tabla .acciones { flex-wrap: nowrap; }
+  .lista-tabla td:last-child { white-space: nowrap; }
   .btn-icono { width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid #dce4d7; background: #fff; display: grid; place-items: center; color: #1f2421; text-decoration: none; }
   .btn-pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1.5px solid #dce4d7; background: #fff; color: #1f2421; font: inherit; font-size: 13px; font-weight: bold; cursor: pointer; text-decoration: none; }
   .btn-pill:disabled { opacity: .45; cursor: not-allowed; }
@@ -325,7 +328,8 @@ function paginaLogin(error = "") {
   );
 }
 
-function chipRecordatorio(enviado, confirmada) {
+function chipRecordatorio(enviado, confirmada, estado) {
+  if (estado === "anulada") return `<span class="chip chip-anulada">Anulada</span>`;
   if (confirmada) return `<span class="chip chip-enviado">Confirmada</span>`;
   return enviado
     ? `<span class="chip chip-enviado">Enviado</span>`
@@ -368,7 +372,7 @@ function botonesReserva(r, volver) {
     etiqueta: "Recordar",
     icono: `${ICONO.campana} `,
     clase: "",
-    deshabilitado: !r.email,
+    deshabilitado: !r.email || r.estado === "anulada",
     editar: `/agenda/oficina?id=${Number(r.id)}&volver=${encodeURIComponent(volver)}`,
     bloqueado: sinOficina,
     detalles: [
@@ -380,18 +384,19 @@ function botonesReserva(r, volver) {
       { etiqueta: "Oficina", valor: r.oficina || "Sin oficina: edítala antes de enviar" },
     ],
   });
-  return { anular, recordar };
+  return { anular: r.estado === "anulada" ? "" : anular, recordar };
 }
 
 function filaReserva(r, volver) {
   const { anular, recordar } = botonesReserva(r, volver);
   const buscar = `${r.nombre} ${r.telefono} ${r.email ?? ""}`.toLowerCase();
-  return `<tr data-item data-buscar="${escapeHtml(buscar)}" data-servicio="${escapeHtml(r.servicio)}">
+  return `<tr data-item data-buscar="${escapeHtml(buscar)}" data-servicio="${escapeHtml(r.servicio)}" data-estado="${escapeHtml(r.estado)}">
     <td class="hora">${escapeHtml(r.hora)}</td>
     <td><div class="cliente">${escapeHtml(formatearNombre(r.nombre))}</div><div class="subtexto">${escapeHtml(r.telefono)}</div></td>
     <td><span class="chip-servicio">${escapeHtml(r.servicio)}</span></td>
     <td class="subtexto" style="font-size:13px;color:#1f2421">${escapeHtml(r.email ?? "—")}</td>
-    <td>${chipRecordatorio(r.recordatorio_enviado, r.confirmada_en)}</td>
+    <td>${chipRecordatorio(r.recordatorio_enviado, r.confirmada_en, r.estado)}</td>
+    <td class="precio-reserva">${escapeHtml(formatearPrecio(r.precio))}</td>
     <td><div class="acciones">
       <a class="btn-icono" href="${enlaceWhatsApp(r.telefono)}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">${ICONO.whatsapp}</a>
       ${recordar}
@@ -403,13 +408,13 @@ function filaReserva(r, volver) {
 function tarjetaReserva(r, volver) {
   const { anular, recordar } = botonesReserva(r, volver);
   const buscar = `${r.nombre} ${r.telefono} ${r.email ?? ""}`.toLowerCase();
-  return `<article class="tarjeta" data-item data-buscar="${escapeHtml(buscar)}" data-servicio="${escapeHtml(r.servicio)}">
+  return `<article class="tarjeta" data-item data-buscar="${escapeHtml(buscar)}" data-servicio="${escapeHtml(r.servicio)}" data-estado="${escapeHtml(r.estado)}">
     <div class="tarjeta-cabecera">
       <span class="hora" style="font-size:22px">${escapeHtml(r.hora)}</span>
-      ${chipRecordatorio(r.recordatorio_enviado, r.confirmada_en)}
+      ${chipRecordatorio(r.recordatorio_enviado, r.confirmada_en, r.estado)}
     </div>
     <div class="cliente" style="margin-top:6px;font-size:16px">${escapeHtml(formatearNombre(r.nombre))}</div>
-    <div class="subtexto">${escapeHtml(r.servicio)} · ${escapeHtml(r.telefono)}</div>
+    <div class="subtexto">${escapeHtml(r.servicio)} · ${escapeHtml(formatearPrecio(r.precio))} · ${escapeHtml(r.telefono)}</div>
     <div class="tarjeta-acciones">
       <a class="btn-pill" href="tel:${escapeHtml(String(r.telefono).replace(/\s/g, ""))}">Llamar</a>
       <a class="btn-pill" href="${enlaceWhatsApp(r.telefono)}" target="_blank" rel="noopener noreferrer">${ICONO.whatsapp} WhatsApp</a>
@@ -470,7 +475,7 @@ function paginaPanel(reservas, { lunes, todo = false, hoy, resumen }) {
 
   const contenido = reservas.length
     ? `<div class="lista-tabla scroll"><table>
-         <thead><tr><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Correo</th><th>Recordatorio</th><th style="text-align:right">Acciones</th></tr></thead>
+         <thead><tr><th>Hora</th><th>Cliente</th><th>Servicio</th><th>Correo</th><th>Recordatorio</th><th>Precio</th><th style="text-align:right">Acciones</th></tr></thead>
          ${tablaFilas}
        </table></div>
        <div class="lista-tarjetas">${tarjetas}</div>`
@@ -511,6 +516,11 @@ function paginaPanel(reservas, { lunes, todo = false, hoy, resumen }) {
            <option value="">Todos los servicios</option>
            ${opcionesServicio}
          </select>
+         <select class="filtro" id="estado" aria-label="Filtrar por estado">
+           <option value="">Todas las horas</option>
+           <option value="activa">Solo activas</option>
+           <option value="anulada">Solo anuladas</option>
+         </select>
        </div>
 
        <div class="card">${contenido}</div>`;
@@ -549,6 +559,7 @@ function paginaAdmin({ pestana, titulo, subtitulo, cuerpo }) {
          <p id="textoConfirmar"></p>
          <dl id="detalleConfirmar" class="detalle-confirmar"></dl>
          <div class="acciones">
+           <button type="submit" value="cancelar" id="botonCancelar" style="background:#fff;color:#1f2421;border:1.5px solid #dce4d7">Cancelar</button>
            <button type="submit" value="aceptar" id="botonAceptar" style="background:#c0392b;color:#ffffff">Aceptar</button>
          </div>
        </form>
@@ -673,12 +684,14 @@ function paginaAdmin({ pestana, titulo, subtitulo, cuerpo }) {
 
          var buscar = document.getElementById("buscar");
          var servicio = document.getElementById("servicio");
-         if (buscar && servicio) {
+         var estado = document.getElementById("estado");
+         if (buscar && servicio && estado) {
            var filtrar = function () {
              var q = buscar.value.trim().toLowerCase();
              var s = servicio.value;
+             var e = estado.value;
              document.querySelectorAll("[data-item]").forEach(function (el) {
-               var coincide = (!q || el.dataset.buscar.indexOf(q) !== -1) && (!s || el.dataset.servicio === s);
+               var coincide = (!q || el.dataset.buscar.indexOf(q) !== -1) && (!s || el.dataset.servicio === s) && (!e || el.dataset.estado === e);
                el.hidden = !coincide;
              });
              document.querySelectorAll("[data-dia]").forEach(function (g) {
@@ -687,6 +700,7 @@ function paginaAdmin({ pestana, titulo, subtitulo, cuerpo }) {
            };
            buscar.addEventListener("input", filtrar);
            servicio.addEventListener("change", filtrar);
+           estado.addEventListener("change", filtrar);
          }
        })();
      </script>`
@@ -866,11 +880,11 @@ async function resumenAgenda(env, hoy, lunes, domingo) {
 }
 
 const COLUMNAS_RESERVA =
-  "id, fecha, hora, nombre, telefono, email, servicio, recordatorio_enviado, token, oficina, confirmada_en";
+  "id, fecha, hora, nombre, telefono, email, servicio, recordatorio_enviado, token, oficina, confirmada_en, precio, estado";
 
 async function listarDesdeHoy(env, desde) {
   const { results } = await env.DB
-    .prepare(`SELECT ${COLUMNAS_RESERVA} FROM reservas WHERE estado = 'activa' AND fecha >= ? ORDER BY fecha, hora LIMIT 500`)
+    .prepare(`SELECT ${COLUMNAS_RESERVA} FROM reservas WHERE fecha >= ? ORDER BY fecha, hora LIMIT 500`)
     .bind(desde)
     .all();
   return results;
@@ -878,7 +892,7 @@ async function listarDesdeHoy(env, desde) {
 
 async function listarSemana(env, lunes, domingo) {
   const { results } = await env.DB
-    .prepare(`SELECT ${COLUMNAS_RESERVA} FROM reservas WHERE estado = 'activa' AND fecha BETWEEN ? AND ? ORDER BY fecha, hora`)
+    .prepare(`SELECT ${COLUMNAS_RESERVA} FROM reservas WHERE fecha BETWEEN ? AND ? ORDER BY fecha, hora`)
     .bind(lunes, domingo)
     .all();
   return results;

@@ -2,6 +2,7 @@
 // Se ejecuta con un Cron Trigger diario (ver wrangler.toml).
 import { textoRecordatorio, htmlRecordatorio } from "./correos.js";
 import { enlaceConfirmar } from "./anular.js";
+import { formatearPrecio } from "./servicios.js";
 
 // Dada una fecha AAAA-MM-DD, devuelve el día siguiente en el mismo formato.
 export function fechaSiguiente(fechaISO) {
@@ -42,7 +43,7 @@ export async function enviarRecordatorios(env, ahora = new Date()) {
   const manana = fechaSiguiente(hoyEnChile(ahora));
   const { results } = await env.DB
     .prepare(
-      "SELECT id, fecha, hora, nombre, servicio, email, token, oficina FROM reservas " +
+      "SELECT id, fecha, hora, nombre, servicio, email, token, oficina, precio FROM reservas " +
       "WHERE fecha = ? AND estado = 'activa' AND recordatorio_enviado = 0 AND email IS NOT NULL AND oficina IS NOT NULL AND oficina <> ''"
     )
     .bind(manana)
@@ -51,12 +52,13 @@ export async function enviarRecordatorios(env, ahora = new Date()) {
   let enviados = 0;
   for (const reserva of results) {
     const link = reserva.token ? enlaceConfirmar(env, reserva.token) : null;
+    const datosCorreo = { ...reserva, precio: formatearPrecio(reserva.precio) };
     const ok = await enviarCorreo(
       env,
       reserva.email,
       "Recordatorio de tu sesión mañana",
-      textoRecordatorio(reserva, link),
-      htmlRecordatorio(reserva, link)
+      textoRecordatorio(datosCorreo, link),
+      htmlRecordatorio(datosCorreo, link)
     );
     if (ok) {
       await env.DB

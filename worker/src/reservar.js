@@ -18,21 +18,22 @@ export async function guardarReserva(env, datos, opciones = {}) {
   const telefono = datos.telefono.trim();
   const email = (datos.email ?? "").trim().toLowerCase();
   const token = crypto.randomUUID();
+  const precioBase = await precioDeServicio(env, nombreServicio);
   const reserva = {
     fecha: datos.fecha,
     hora: datos.hora,
     nombre: formatearNombre(datos.nombre),
     servicio: nombreServicio,
     duracion,
-    precio: formatearPrecio(await precioDeServicio(env, nombreServicio)),
+    precio: formatearPrecio(precioBase),
   };
 
   try {
     await env.DB
       .prepare(
-        "INSERT INTO reservas (fecha, hora, nombre, telefono, email, servicio, token, politica_aceptada_en, ofertas) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        "INSERT INTO reservas (fecha, hora, nombre, telefono, email, servicio, precio, token, politica_aceptada_en, ofertas) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
       )
-      .bind(reserva.fecha, reserva.hora, reserva.nombre, telefono, email || null, reserva.servicio, token, opciones.omitirPolitica ? null : new Date().toISOString().slice(0, 19).replace("T", " "), datos.ofertas === true ? 1 : 0)
+      .bind(reserva.fecha, reserva.hora, reserva.nombre, telefono, email || null, reserva.servicio, precioBase, token, opciones.omitirPolitica ? null : new Date().toISOString().slice(0, 19).replace("T", " "), datos.ofertas === true ? 1 : 0)
       .run();
   } catch (err) {
     // El índice único de reservas activas rechaza un horario ya tomado.

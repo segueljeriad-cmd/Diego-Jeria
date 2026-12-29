@@ -158,5 +158,6 @@ export async function eliminarServicio(env, id) {
 // Formato de precio para mostrar: 25000 -> "$25.000"; null -> "Por definir".
 export function formatearPrecio(precio) {
   if (precio === null || precio === undefined) return "Por definir";
-  return `$${Number(precio).toLocaleString("es-CL")}`;
+  const pesos = String(Math.round(Number(precio))).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return `$${pesos}`;
 }
