@@ -234,6 +234,7 @@ sitemap.xml           Mapa del sitio para buscadores
 css/                  Estilos (styles.css: sitio; reserva.css: formulario y ventanas)
 js/                   Scripts del sitio (servicios.js, reserva.js, script.js)
 img/                  Fotos, logos e íconos
+fonts/                Fuentes Fraunces y DM Sans alojadas en el sitio (sin consultar a Google)
 scripts/servidor.js   Servidor local para `npm run dev`
 package.json          Scripts: dev y test
 worker/
@@ -243,6 +244,7 @@ worker/
   apps-script/        Script para el calendario de Google
   test/               Pruebas automáticas
   wrangler.toml       Configuración del Worker, D1, cron y variables
+docs/registro-incidentes.md  Procedimiento y registro de vulneraciones de seguridad (artículo 14 sexies)
 specs/, docs/, tests/ Documentos de trabajo (especificaciones y memoria del proyecto)
 ```
 

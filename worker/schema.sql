@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS reservas (
   oficina               TEXT,
   confirmada_en         TEXT,
   politica_aceptada_en  TEXT,
-  ofertas               INTEGER NOT NULL DEFAULT 0
+  ofertas               INTEGER NOT NULL DEFAULT 0,
+  precio                INTEGER
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_reservas_token ON reservas (token);
 CREATE UNIQUE INDEX IF NOT EXISTS idx_reservas_activa_fecha_hora ON reservas (fecha, hora) WHERE estado = 'activa';
