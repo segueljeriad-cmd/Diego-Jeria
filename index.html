@@ -311,20 +311,20 @@
 
         <label class="campo">
           Nombre y apellido
-          <input type="text" name="nombre" required minlength="2" maxlength="30" autocomplete="name" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*" title="Solo letras y espacios">
+          <input type="text" name="nombre" placeholder="Ingresa tu nombre y apellido" required minlength="2" maxlength="30" autocomplete="name" pattern="[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+( [A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*" title="Solo letras y espacios">
         </label>
 
         <div class="campo">
           <span class="campo-titulo">Teléfono</span>
           <div class="telefono-grupo">
             <span class="telefono-prefijo" aria-hidden="true">+569</span>
-            <input type="tel" name="telefono" required inputmode="numeric" pattern="[3-9][0-9]{3} [0-9]{4}" maxlength="9" placeholder="9123 4567" autocomplete="tel-national" aria-label="Ocho dígitos del celular, sin el 9">
+            <input type="tel" name="telefono" required inputmode="numeric" pattern="[3-9][0-9]{3} [0-9]{4}" maxlength="9" placeholder="Ingresa tu teléfono" autocomplete="tel-national" aria-label="Ocho dígitos del celular, sin el 9">
           </div>
         </div>
 
         <label class="campo">
           Correo electrónico
-          <input type="email" name="email" required maxlength="254" placeholder="tu@correo.com" autocomplete="email">
+          <input type="email" name="email" required maxlength="254" placeholder="Ingresa tu correo electrónico" autocomplete="email">
           <span class="ayuda">Te enviaremos un recordatorio el día anterior a tu sesión.</span>
         </label>
 
@@ -374,7 +374,7 @@
   </div>
 
   <script src="js/script.js?v=4"></script>
-  <script src="js/reserva.js?v=4"></script>
+  <script src="js/reserva.js?v=9"></script>
   <script src="js/servicios.js?v=4"></script>
 </body>
 </html>
