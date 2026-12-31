@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return campo.closest(".telefono-grupo") || campo;
     };
     var textoDe = function (campo) {
-      return campo.type === "checkbox" ? "Debes aceptar la Política de Privacidad para agendar." : campo.name === "nombre" ? "Agrega un nombre y apellido." : campo.name === "telefono" || campo.name === "telefono_digitos" ? "Agrega un teléfono válido." : campo.name === "email" ? (campo.value.trim() !== "" ? "Agrega un correo electrónico válido." : "Agrega un correo electrónico.") : campo.name === "servicio" ? "Selecciona un servicio." : campo.name === "hora" ? "Selecciona un horario." : "Este campo es obligatorio.";
+      return campo.type === "checkbox" ? "Debes aceptar la Política de Privacidad para agendar." : campo.name === "nombre" ? "Ingresa tu nombre y apellido" : campo.name === "telefono" || campo.name === "telefono_digitos" ? "Ingresa un teléfono válido" : campo.name === "email" ? "Ingresa un correo electrónico válido." : campo.name === "servicio" ? "Selecciona un servicio." : campo.name === "hora" ? "Selecciona un horario." : "Este campo es obligatorio.";
     };
     var mensajeDe = function (campo) {
       var ancla = anclaDe(campo);
@@ -124,9 +124,18 @@ document.addEventListener("DOMContentLoaded", () => {
       // Las casillas siguen mostrando el mensaje debajo.
       var esSelect = campo.tagName === "SELECT";
       campo.dataset.textoOriginal = esSelect ? (campo.options[0] ? campo.options[0].textContent : "") : (campo.placeholder || "");
-      var revisar = function () {
+      // El nombre muestra su aviso solo al pulsar "Confirmar reserva" (forzar = true).
+      var soloAlEnviar = campo.name === "nombre";
+      var revisar = function (forzar) {
         var motivo = campo.type === "email" && !vacio(campo) ? motivoErrorCorreo(campo.value) : "";
         var faltaAhora = vacio(campo) || motivo !== "";
+        if (soloAlEnviar && forzar !== true) {
+          if (!faltaAhora) {
+            campo.classList.remove("campo-invalido");
+            campo.placeholder = campo.dataset.textoOriginal;
+          }
+          return;
+        }
         if (campo.type === "checkbox" || (campo.type === "email" && !vacio(campo))) {
           var msgCampo = mensajeDe(campo);
           msgCampo.textContent = motivo || textoDe(campo);
@@ -142,7 +151,7 @@ document.addEventListener("DOMContentLoaded", () => {
           campo.placeholder = faltaAhora ? textoDe(campo) : campo.dataset.textoOriginal;
         }
       };
-      revisores.push(revisar);
+      revisores.push(function () { revisar(true); });
       if (campo.type === "email") {
         campo.addEventListener("input", function () {
           var pos = campo.selectionStart;
